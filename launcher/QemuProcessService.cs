@@ -195,7 +195,7 @@ internal static class QemuProcessService
             "-drive", $"file={Path.GetFullPath(diskImagePath)},if=virtio,format=qcow2",
             "-boot", string.IsNullOrWhiteSpace(installerIsoPath) ? "order=c" : "order=d,menu=on",
             "-vga", "std",
-            "-netdev", "user,id=net0",
+            "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555",
             "-device", "virtio-net-pci,netdev=net0",
             "-device", "qemu-xhci",
             "-device", "usb-kbd",

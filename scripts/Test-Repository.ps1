@@ -143,6 +143,8 @@ $moduleCatalogPath = Get-RepoPath "launcher/DllModuleCatalogService.cs"
 $moduleCatalogCode = Get-Content -LiteralPath $moduleCatalogPath -Raw
 if ($moduleCatalogCode -notmatch 'SearchOption.TopDirectoryOnly' -or
     $moduleCatalogCode -notmatch 'Path.GetFileName' -or
+    $moduleCatalogCode -notmatch 'StringComparer.OrdinalIgnoreCase' -or
+    $moduleCatalogCode -notmatch 'InvalidDataException' -or
     $moduleCatalogCode -notmatch 'File.Move' -or
     $moduleCatalogCode -notmatch 'Installed' -or
     $moduleCatalogCode -notmatch 'Disabled' -or

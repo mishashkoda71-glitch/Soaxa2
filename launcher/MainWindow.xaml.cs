@@ -719,6 +719,86 @@ public partial class MainWindow : Window
         }
     }
 
+    private string GetProfileDirectory()
+    {
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SOAXA2", "Profiles");
+    }
+
+    private string GetNamedProfilePath()
+    {
+        string name = ProfileNameText.Text.Trim();
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 40 ||
+            name.Any(ch => !(char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_' or ' ')))
+            throw new ArgumentException("Имя профиля: до 40 символов, латинские буквы, цифры, пробел, дефис или подчёркивание.");
+        string safeName = string.Join("_", name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return Path.Combine(GetProfileDirectory(), safeName + ".json");
+    }
+
+    private void SaveProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!SaveCurrentSettings(showSuccess: false))
+                return;
+            string path = GetNamedProfilePath();
+            Directory.CreateDirectory(GetProfileDirectory());
+            File.Copy(_settingsPath, path, overwrite: true);
+            StatusText.Text = "Профиль сохранён: " + Path.GetFileName(path);
+            MessageBox.Show("Профиль конфигурации сохранён локально. Данные Android-диска не копируются.",
+                "SOAXA2 — профили", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось сохранить профиль.";
+            MessageBox.Show(ex.Message, "SOAXA2 — профили", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void LoadProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string path = GetNamedProfilePath();
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Профиль с таким именем не найден.", path);
+            if (MessageBox.Show(
+                "Загрузить профиль? Текущие поля настроек будут заменены значениями из выбранного файла.",
+                "SOAXA2 — загрузка профиля", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            File.Copy(path, _settingsPath, overwrite: true);
+            LoadSettings();
+            StatusText.Text = "Загружен профиль: " + Path.GetFileName(path);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось загрузить профиль.";
+            MessageBox.Show(ex.Message, "SOAXA2 — профили", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void DeleteProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string path = GetNamedProfilePath();
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Профиль с таким именем не найден.", path);
+            if (MessageBox.Show("Удалить сохранённый профиль «" + Path.GetFileNameWithoutExtension(path) + "»?",
+                "SOAXA2 — удаление профиля", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+            File.Delete(path);
+            StatusText.Text = "Профиль удалён: " + Path.GetFileName(path);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось удалить профиль.";
+            MessageBox.Show(ex.Message, "SOAXA2 — профили", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
         SaveCurrentSettings(showSuccess: true);

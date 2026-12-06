@@ -10,21 +10,28 @@ SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experi
 - QEMU TCG launch configuration (software emulation; Hyper-V is not required).
 - QCOW2 virtual-disk creation, format/size validation, and offline tester-disk cloning.
 - QEMU version and selected-disk diagnostics.
-- QEMU stdout/stderr log at `%LOCALAPPDATA%\SOAXA2\Logs\qemu.log`, automatically rotated at 5 MiB.
-- Exportable Windows host diagnostics report with OS/architecture, processor count, physical RAM, system-drive free space, and configured QEMU/Android file paths.\n- Exportable ZIP support bundle containing the host report and available QEMU logs; launcher settings and account data are excluded.
-- Guest shutdown request through a QMP monitor bound to host loopback only; the launcher stays open while QEMU is still using the virtual disk.
-- APK selection and ADB installation workflow, provided the guest exposes ADB over TCP port 5555.
+- Separate QEMU stdout/stderr logs per launcher process at `%LOCALAPPDATA%\SOAXA2\Logs\qemu-<instance>.log`, rotated at 5 MiB with one backup.
+- Exportable Windows host diagnostics report with OS/architecture, processor count, physical RAM, system-drive free space, and configured QEMU/Android file paths.
+- Exportable ZIP support bundle containing the host report and available QEMU logs; launcher settings and account data are excluded.
+- Guest shutdown request through a dynamically allocated QMP monitor port bound to host loopback only; the launcher stays open while QEMU is still using the virtual disk.
+- APK selection and ADB installation workflow through a dynamically allocated host-loopback port forwarded to guest TCP port 5555, provided the guest exposes ADB.
 - Persistent launcher settings under `%LOCALAPPDATA%\SOAXA2\Configs\settings.json`.
+- Named local configuration profiles with save, load, and delete operations.
+- QCOW2 internal snapshots with create, list, restore, and delete operations; destructive actions require confirmation and the guest must be shut down.
+- AXIOM DLL catalog organizer for moving files between `Installed` and `Disabled`; it does not load DLLs into games or inject into processes.
+- Dynamic per-process ADB/QMP ports and separate QEMU logs allow multiple launcher processes to avoid fixed-port collisions. Each process must use a different QCOW2 disk; settings are not yet isolated by a dedicated multi-instance manager.
 - A safe Root preference guard: startup is blocked if Root is requested before a validated KernelSU guest profile exists.
 
 ## Not implemented or not yet validated
 
 - No Android guest image is bundled or boot-tested in this repository.
-- Host diagnostics do not yet detect firmware virtualization state, GPU capabilities, or supported guest render backends.\n- Diagnostic ZIP logs can contain local paths; review the archive before sharing it.
+- Host diagnostics do not yet detect firmware virtualization state, GPU capabilities, or supported guest render backends.
+- Diagnostic ZIP logs can contain local paths; review the archive before sharing it.
 - QEMU is not bundled; users must supply a Windows build containing `qemu-system-x86_64.exe` and `qemu-img.exe`.
 - ADB installation depends on the guest image enabling `adbd` on TCP port 5555; this is not guaranteed by every image.
 - Device identity templates do not spoof a real handset.
-- Display resolution, DPI, renderer, FPS controls, FPS overlay, audio tuning, game input mapping, multi-instance, snapshots, and module loading are not connected to a working guest implementation.
+- Display resolution, DPI, renderer, FPS controls, FPS overlay, audio tuning, game input mapping, and actual graphics/input integration are not connected to a working guest implementation.
+- Snapshot, profile, and DLL-catalog code has passed source-integrity checks, but has not yet been runtime-tested against a real QEMU/Android installation.
 - KernelSU Next has not been built or boot-tested for the selected Android guest. Root remains unavailable.
 - Google Play, Play Services, Google sign-in, and Gmail are not installed or supported yet. Proprietary Google components must not be redistributed without authorization.
 - DLL folders are storage scaffolding only; no DLL loader or game-process injection feature is implemented.
@@ -76,7 +83,7 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 
 - Treat third-party Android images, APKs, and user-provided DLLs as untrusted executable code.
 - Verify image and APK publishers and hashes before use.
-- The ADB host forwarding rule binds to `127.0.0.1:5555`, and the QEMU management monitor binds to `127.0.0.1:5556`; neither is intended to be exposed to a LAN.
+- The ADB host forwarding rule and QEMU management monitor bind to dynamically allocated `127.0.0.1` ports; neither is intended to be exposed to a LAN.
 - Android 9-era images are old and should be used only for isolated compatibility experiments, not sensitive accounts or personal data.
 - Never enter Google passwords, recovery codes, or payment information into an untrusted guest image.
 
@@ -88,9 +95,3 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 - [Android image setup](docs/ANDROID_IMAGE_SETUP.md)
 - [KernelSU x86_64 plan](docs/KERNELSU_X86_64_PLAN.md)
 - [Google services plan](docs/GOOGLE_SERVICES.md)
-
-- QCOW2 internal snapshots: create, list, restore, and delete named checkpoints while Android is shut down. Snapshot restore and deletion require explicit confirmation.
-- Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.
-- AXIOM DLL catalog organizer: list DLLs in Installed/Disabled folders and move selected files between them. It does not load DLLs into game processes or bypass anti-cheat.
-
-- Per-instance dynamic localhost ADB and QMP ports, allowing separate SOAXA2 launcher processes to avoid fixed-port collisions. Each VM must use its own QCOW2 disk and receives a separate QEMU log file.

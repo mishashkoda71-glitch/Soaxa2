@@ -270,13 +270,14 @@ public partial class MainWindow : Window
             if (!SaveCurrentSettings(showSuccess: false))
                 return;
 
+            string validation = QemuProcessService.ValidateInstallation(qemu, disk);
             var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
                 string.IsNullOrWhiteSpace(iso) ? null : iso);
             _qemuProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
             StatusText.Text = (string.IsNullOrWhiteSpace(iso)
                 ? "QEMU запущен с виртуального диска. Ускорение: TCG. "
                 : "Запущен установщик с ISO. После установки убери ISO и загружайся с диска. ")
-                + "Журнал: " + _qemuLogPath;
+                + validation.Replace(Environment.NewLine, " · ") + " Журнал: " + _qemuLogPath;
         }
         catch (Exception ex)
         {

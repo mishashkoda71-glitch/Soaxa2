@@ -310,13 +310,25 @@ internal static class QemuProcessService
         }
     }
 
+    public static int FindAvailableLoopbackPort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
     public static ProcessStartInfo CreateStartInfo(
         string executablePath,
         string diskImagePath,
         int cpuCores,
         int ramMiB,
-        string? installerIsoPath = null)
+        string? installerIsoPath = null,
+        int adbHostPort = 5555,
+        int qmpPort = 5556)
     {
+        if (adbHostPort is < 1024 or > 65535 || qmpPort is < 1024 or > 65535 || adbHostPort == qmpPort)
+            throw new ArgumentOutOfRangeException(nameof(adbHostPort), "ADB и QMP должны использовать разные TCP-порты в диапазоне 1024–65535.");
+
         var startInfo = new ProcessStartInfo
         {
             FileName = executablePath,
@@ -334,8 +346,8 @@ internal static class QemuProcessService
             "-drive", $"file={Path.GetFullPath(diskImagePath)},if=virtio,format=qcow2",
             "-boot", string.IsNullOrWhiteSpace(installerIsoPath) ? "order=c" : "order=d,menu=on",
             "-vga", "std",
-            "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555",
-            "-qmp", "tcp:127.0.0.1:5556,server=on,wait=off",
+            "-netdev", $"user,id=net0,hostfwd=tcp:127.0.0.1:{adbHostPort}-:5555",
+            "-qmp", $"tcp:127.0.0.1:{qmpPort},server=on,wait=off",
             "-device", "virtio-net-pci,netdev=net0",
             "-device", "qemu-xhci",
             "-device", "usb-kbd",

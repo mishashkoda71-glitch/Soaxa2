@@ -71,8 +71,12 @@
                                 <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseDiskButton_Click" Padding="12,6"/>
                                 <TextBox x:Name="AndroidDiskPathText" Margin="0,0,8,0"/>
                             </DockPanel>
-                            <Button Content="Создать виртуальный диск (32 ГБ)" Click="CreateDiskButton_Click"
-                                    HorizontalAlignment="Left" Padding="12,7" Margin="0,0,0,12"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button Content="Создать виртуальный диск (32 ГБ)" Click="CreateDiskButton_Click"
+                                        Padding="12,7" Margin="0,0,8,0"/>
+                                <Button Content="Проверить QEMU и диск" Click="VerifyButton_Click"
+                                        Padding="12,7"/>
+                            </StackPanel>
                             <TextBlock Text="Выбери ISO и создай пустой QCOW2-диск. При запуске с ISO откроется установщик Android; после установки очисти поле ISO и запускай систему с диска."
                                        Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>

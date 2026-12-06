@@ -111,6 +111,14 @@ if ($qemuServiceCode -notmatch 'maximumLogBytes' -or
 }
 Write-Host "[OK] QEMU log rotation is configured."
 
+if ($launcherCode -notmatch 'startedProcess\.Exited\s*\+=' -or
+    $launcherCode -notmatch 'Dispatcher\.BeginInvoke' -or
+    $launcherCode -notmatch 'Процесс QEMU завершился' -or
+    $launcherCode -notmatch 'completedProcess\.Dispose\(\)') {
+    throw "The launcher must report QEMU process exits on the UI thread and dispose completed process handles before relaunch."
+}
+Write-Host "[OK] QEMU exit notifications and completed-process cleanup are wired."
+
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw
 $targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })

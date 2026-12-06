@@ -21,17 +21,21 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Validate storage, networking, input, audio, and ADB.
 - [x] Add APK file selection and installation through ADB with localhost-only QEMU port forwarding (guest ADB listener still must be available).
 - [ ] Record supported Android versions and known limitations.
+- [ ] Select and integrate a compatible Google Apps package supplied by the user or a legally redistributable alternative; validate Play Store, Play Services, Google sign-in, and Gmail on the chosen x86_64 Android build.
 
 ## Phase 3 — Kernel and root
 - [ ] Establish a reproducible kernel build.
 - [ ] Match kernel configuration to the selected Android image.
 - [ ] Pin the Android-x86 9.0-r2 source manifest and verify the exact 4.19.110 kernel source/configuration.
 - [ ] Build a stock x86_64 kernel + matching modules/initramfs (Root OFF).
-- [ ] Integrate pinned KernelSU v0.9.5 in a separate kernel worktree and verify kprobes/configuration (legacy experimental Root ON).
+- [ ] Integrate KernelSU Next legacy at pinned commit e5f5ec998de88b9fc43c62cff8f7ae12d3f4800a in a separate kernel source tree; verify x86_64 kprobes/configuration.
 - [ ] Build and QEMU-boot-test both kernel profiles against the same Android guest and disposable disks.
+- [ ] Add profile manifests with source revisions and SHA-256 validation for kernel/initramfs/modules.
+- [ ] Connect Root ON/OFF to validated boot-profile selection and clean guest restart; show actual active mode only after verification.
 - [x] Add an optional Root preference in the launcher, disabled by default, with a safe startup guard until the guest integration is ready.
-- [ ] Connect Root mode to validated kernel/initramfs profile selection and a clean guest restart.
-- [ ] Add user-visible root permission management inside Android.
+
+- [ ] Add KernelSU Next Manager and verify controlled su permissions.
+- [ ] Add per-tester cloned QCOW2 profiles so sister testing cannot alter the primary VM disk.
 
 ## Phase 4 — Device Manager and settings
 - [ ] Implement editable device profiles.
@@ -73,3 +77,10 @@ This roadmap is staged so that each layer can be tested before the next one depe
 ## Release rule
 
 A feature is not considered complete because its settings control exists. It must be connected to a real implementation, validated on a supported host, and report unsupported configurations honestly.
+
+## Phase 2B — Google ecosystem and tester readiness
+- [ ] Select a maintained x86_64 Android guest and verify its Android API level.
+- [ ] Support a user-supplied, version-matched Google Apps package where its licence permits; do not redistribute proprietary Google APKs without authorization.
+- [ ] Verify Google Play Store, Play Services, Google account sign-in, Gmail, notifications, and app installation.
+- [ ] Add a separate tester VM disk/profile cloned from the base image; keep tester data separate from the owner's profile.
+- [ ] Test game APK installation and launch with a non-sensitive test account.

@@ -1,0 +1,27 @@
+name: Launcher build
+
+on:
+  push:
+    paths:
+      - "launcher/**"
+      - ".github/workflows/launcher-build.yml"
+  pull_request:
+    paths:
+      - "launcher/**"
+      - ".github/workflows/launcher-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build-windows-launcher:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore launcher/SOAXA2.Launcher.csproj
+      - name: Build
+        run: dotnet build launcher/SOAXA2.Launcher.csproj --configuration Release --no-restore

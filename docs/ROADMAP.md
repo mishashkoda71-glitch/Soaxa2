@@ -5,7 +5,8 @@ This roadmap is staged so that each layer can be tested before the next one depe
 ## Phase 0 — Repository foundation
 - [x] Define the initial architecture and component boundaries.
 - [x] Define default settings and device-profile format.
-- [ ] Add build scripts and contribution workflow.
+- [x] Add launcher build script and GitHub Actions build workflow.
+- [ ] Add contribution workflow.
 - [ ] Select and document a license with the project owner.
 
 ## Phase 1 — Windows host and QEMU proof of concept
@@ -13,7 +14,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Detect firmware virtualization capabilities, GPU details, and available render backends.
 - [ ] Package or locate a pinned QEMU build.
 - [ ] Start and stop a minimal test virtual machine.
-- [ ] Document the non-Hyper-V execution path and its performance trade-offs.
+- [x] Document the non-Hyper-V execution path and its performance trade-offs.
 - [x] Add QEMU log rotation and exportable host diagnostic report.
 - [ ] Add structured machine-readable runtime logs and diagnostic bundle export.
 

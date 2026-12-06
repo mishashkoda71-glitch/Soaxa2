@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "name": "SOAXA2",
+    "codename": "AXIOM",
+    "hostPlatform": "windows-x64"
+  },
+  "virtualMachine": {
+    "engine": "qemu",
+    "hyperVRequired": false,
+    "cpu": {
+      "mode": "host-compatible",
+      "cores": "auto"
+    },
+    "memory": {
+      "ramMiB": 4096,
+      "validation": "host-aware"
+    }
+  },
+  "android": {
+    "image": "not-selected",
+    "root": {
+      "provider": "KernelSU",
+      "enabled": false
+    },
+    "adb": {
+      "enabled": true,
+      "listenAddress": "127.0.0.1"
+    }
+  },
+  "display": {
+    "width": 1920,
+    "height": 1080,
+    "densityDpi": 240,
+    "orientation": "landscape",
+    "refreshRateHz": 120
+  },
+  "graphics": {
+    "renderer": "auto",
+    "renderQuality": "balanced",
+    "hardwareAcceleration": "auto"
+  },
+  "performance": {
+    "fpsLimit": 120,
+    "showFpsOverlay": false,
+    "framePacing": "auto"
+  },
+  "audio": {
+    "enabled": true,
+    "backend": "auto"
+  },
+  "network": {
+    "mode": "user"
+  },
+  "modules": {
+    "dllDirectory": "Modules/DLL",
+    "automaticDllClassification": false,
+    "automaticDllBlocking": false,
+    "loadModulesByDefault": false
+  },
+  "paths": {
+    "defaultInstallDirectory": "%ProgramFiles%\\SOAXA2",
+    "userDataDirectory": "%LOCALAPPDATA%\\SOAXA2"
+  }
+}

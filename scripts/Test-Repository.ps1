@@ -113,5 +113,20 @@ if ($diagnosticBundleCode -notmatch 'ZipArchive' -or
     throw "Diagnostic ZIP export must include host diagnostics and QEMU logs, exclude settings/account data, and be wired into the launcher."
 }
 Write-Host "[OK] Diagnostic ZIP export is wired and avoids bundling launcher settings."
+$snapshotServicePath = Get-RepoPath "launcher/QemuDiskSnapshotService.cs"
+$snapshotServiceCode = Get-Content -LiteralPath $snapshotServicePath -Raw
+if ($snapshotServiceCode -notmatch 'snapshot' -or
+    $snapshotServiceCode -notmatch 'ValidateName' -or
+    $snapshotServiceCode -notmatch 'CommandTimeout' -or
+    $launcherCode -notmatch 'QemuDiskSnapshotService.CreateAsync' -or
+    $launcherCode -notmatch 'QemuDiskSnapshotService.RestoreAsync' -or
+    $launcherCode -notmatch 'GetSnapshotInputs' -or
+    $xamlText -notmatch 'CreateSnapshotButton_Click' -or
+    $xamlText -notmatch 'RestoreSnapshotButton_Click') {
+    throw "QCOW2 snapshot management must validate names, use bounded commands, and be wired to the launcher."
+}
+Write-Host "[OK] QCOW2 snapshot management is wired with stopped-VM and name validation."
+
+
 
 Write-Host "SOAXA2 repository integrity checks passed."

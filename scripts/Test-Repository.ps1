@@ -71,6 +71,12 @@ if ($missingHandlers.Count -gt 0) {
 }
 Write-Host "[OK] All XAML event handlers exist."
 
+if ($launcherCode -notmatch 'tcp:127\.0\.0\.1:5556,server=on,wait=off' -or
+    $launcherCode -notmatch 'RequestGuestShutdownAsync') {
+    throw "QEMU management must use the localhost-only QMP endpoint."
+}
+Write-Host "[OK] QEMU management endpoint is loopback-only."
+
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw
 $targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })

@@ -88,3 +88,5 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 - [Android image setup](docs/ANDROID_IMAGE_SETUP.md)
 - [KernelSU x86_64 plan](docs/KERNELSU_X86_64_PLAN.md)
 - [Google services plan](docs/GOOGLE_SERVICES.md)
+
+- QCOW2 internal snapshots: create, list, restore, and delete named checkpoints while Android is shut down. Snapshot restore and deletion require explicit confirmation.

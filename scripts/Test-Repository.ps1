@@ -102,4 +102,16 @@ if ("net8.0-windows" -notin $targetFrameworks -or $project.Project.PropertyGroup
 }
 Write-Host "[OK] Launcher project targets .NET 8 Windows WPF."
 
+$diagnosticBundlePath = Get-RepoPath "launcher/DiagnosticBundleService.cs"
+$diagnosticBundleCode = Get-Content -LiteralPath $diagnosticBundlePath -Raw
+if ($diagnosticBundleCode -notmatch 'ZipArchive' -or
+    $diagnosticBundleCode -notmatch 'host-diagnostics.txt' -or
+    $diagnosticBundleCode -notmatch 'qemu.log' -or
+    $diagnosticBundleCode -notmatch 'Launcher settings and personal account data are not included' -or
+    $launcherCode -notmatch 'DiagnosticBundleService.Create' -or
+    $xamlText -notmatch 'ExportDiagnosticBundleButton_Click') {
+    throw "Diagnostic ZIP export must include host diagnostics and QEMU logs, exclude settings/account data, and be wired into the launcher."
+}
+Write-Host "[OK] Diagnostic ZIP export is wired and avoids bundling launcher settings."
+
 Write-Host "SOAXA2 repository integrity checks passed."

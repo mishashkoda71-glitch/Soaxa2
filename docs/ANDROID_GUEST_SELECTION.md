@@ -22,13 +22,15 @@ References:
 
 ### Bliss OS x86_64
 
-- A SourceForge listing currently exposes a file named `BlissOS-v20.2-x86_64_tablet-OFFICIAL-vanilla-DesktopAlpha-20261204.zip` with a published SHA-256.
-- The file page describes emulated support as KVM/QEMU only. It does not establish that this DesktopAlpha image boots correctly with Windows QEMU TCG, which is the current non-Hyper-V profile.
-- Bliss OS's own status page says its public images are paused and older SourceForge builds are archives without updates or official support. The status page and the newly listed DesktopAlpha package do not provide enough consistent release/support information to treat it as a production-ready supported guest.
-- Keep it as a candidate for a controlled compatibility investigation, not as the default image.
+- The SourceForge listing currently exposes `BlissOS-v20.2-x86_64_tablet-OFFICIAL-vanilla-DesktopAlpha-20261204.zip` (about 2.4 GB) and publishes SHA-256 `f90fca3befb3ef137b5b92c4a0ae08626a45726fae0ed80345c72ebb19f9b784`.
+- The package page describes emulated support as KVM/QEMU only. It does not establish that this DesktopAlpha image boots correctly with Windows QEMU TCG, which is the current non-Hyper-V profile.
+- Bliss OS's own status page (updated August 2026) says public images are paused and older SourceForge builds are archives without updates or official support. The newly listed DesktopAlpha package and the project status page do not provide enough consistent release/support information to treat it as a production-ready supported guest.
+- The ZIP packaging also means the exact installer/boot path must be inspected before adding it to the launcher's ISO selector.
+- Keep it as a candidate for a controlled compatibility investigation, not as the default image. Do not silently download, bundle, or select it.
 
 References:
 - https://sourceforge.net/projects/blissos-x86/files/OTA/desktopalpha/x86_64_tablet/vanilla/
+- https://sourceforge.net/projects/blissos-x86/files/OTA/desktopalpha/x86_64_tablet/vanilla/BlissOS-v20.2-x86_64_tablet-OFFICIAL-vanilla-DesktopAlpha-20261204.zip/download
 - https://blissos.org/status.html
 
 ## Current project decision

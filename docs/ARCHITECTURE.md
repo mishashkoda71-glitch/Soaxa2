@@ -110,3 +110,7 @@ This document defines the initial design. It does not claim that the emulator, r
 ## QCOW2 snapshots
 
 The launcher uses the adjacent `qemu-img.exe` to manage internal QCOW2 snapshots. Create/list/restore/delete operations are blocked while the QEMU guest process is running. Snapshot names are restricted to 1–48 ASCII letters, digits, dots, underscores, and hyphens. Each qemu-img operation has a five-minute timeout. Restore and delete require an explicit confirmation in the UI. Snapshots are stored inside the selected QCOW2 image; they are not a substitute for an independent backup or a cloned disk.
+
+## AXIOM DLL catalog boundary
+
+The launcher can enumerate top-level `.dll` files in the configured `Installed` and `Disabled` folders and move a selected file between them. This is file organization only: the launcher does not call Windows DLL loading APIs, inject code into processes, modify protected game memory, or bypass anti-cheat. The user remains responsible for confirming that a module is permitted by the target game's rules. The default directory is `%ProgramFiles%\\SOAXA2\\Modules\\DLL`; writing there may require Windows folder permissions.

@@ -763,6 +763,8 @@ public partial class MainWindow : Window
             string path = GetNamedProfilePath();
             if (!File.Exists(path))
                 throw new FileNotFoundException("Профиль с таким именем не найден.", path);
+            _ = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(path))
+                ?? throw new InvalidDataException("Файл профиля не содержит корректные настройки SOAXA2.");
             if (MessageBox.Show(
                 "Загрузить профиль? Текущие поля настроек будут заменены значениями из выбранного файла.",
                 "SOAXA2 — загрузка профиля", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)

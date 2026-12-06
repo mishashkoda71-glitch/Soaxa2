@@ -19,6 +19,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Select a compatible Android guest image and machine type.
 - [ ] Boot Android to a usable interface.
 - [ ] Validate storage, networking, input, audio, and ADB.
+- [x] Add APK file selection and installation through ADB with localhost-only QEMU port forwarding (guest ADB listener still must be available).
 - [ ] Record supported Android versions and known limitations.
 
 ## Phase 3 — Kernel and root

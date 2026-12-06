@@ -24,8 +24,10 @@ This roadmap is staged so that each layer can be tested before the next one depe
 ## Phase 3 — Kernel and root
 - [ ] Establish a reproducible kernel build.
 - [ ] Match kernel configuration to the selected Android image.
-- [ ] Integrate KernelSU only after kernel compatibility is confirmed.
-- [ ] Add user-visible root permission management.
+- [ ] Build and validate a KernelSU-enabled guest kernel/boot image for the selected Android image.
+- [x] Add an optional Root preference in the launcher, disabled by default, with a safe startup guard until the guest integration is ready.
+- [ ] Apply Root mode by selecting the matching boot image/kernel after a full guest restart.
+- [ ] Add user-visible root permission management inside Android.
 
 ## Phase 4 — Device Manager and settings
 - [ ] Implement editable device profiles.

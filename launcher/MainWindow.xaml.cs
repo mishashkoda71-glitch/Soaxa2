@@ -14,6 +14,10 @@ public partial class MainWindow : Window
         "SOAXA2", "Configs", "settings.json");
 
     private bool _loading;
+    private Process? _qemuProcess;
+    private readonly string _qemuLogPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "SOAXA2", "Logs", "qemu.log");
 
     private sealed record DeviceProfile(string Id, string Name, string Manufacturer, string Model);
     private sealed class LauncherSettings
@@ -238,12 +242,23 @@ public partial class MainWindow : Window
         int cores = (int?)CpuCoresCombo.SelectedItem ?? 4;
         try
         {
+            if (_qemuProcess is { HasExited: false })
+            {
+                MessageBox.Show("SOAXA2 уже запущен. Сначала закрой текущее окно виртуальной машины.",
+                    "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (!SaveCurrentSettings(showSuccess: false))
+                return;
+
             var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
                 string.IsNullOrWhiteSpace(iso) ? null : iso);
-            Process.Start(startInfo);
-            StatusText.Text = string.IsNullOrWhiteSpace(iso)
-                ? "QEMU запущен с виртуального диска. Ускорение: TCG."
-                : "Запущен установщик с ISO. После установки убери ISO из поля и загружайся с диска.";
+            _qemuProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
+            StatusText.Text = (string.IsNullOrWhiteSpace(iso)
+                ? "QEMU запущен с виртуального диска. Ускорение: TCG. "
+                : "Запущен установщик с ISO. После установки убери ISO и загружайся с диска. ")
+                + "Журнал: " + _qemuLogPath;
         }
         catch (Exception ex)
         {
@@ -254,18 +269,23 @@ public partial class MainWindow : Window
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
     {
+        SaveCurrentSettings(showSuccess: true);
+    }
+
+    private bool SaveCurrentSettings(bool showSuccess)
+    {
         if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > 65536)
         {
             MessageBox.Show("RAM должна быть числом от 1024 до 65536 МБ.",
                 "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            return false;
         }
 
         if (!int.TryParse(DpiText.Text, out int dpi) || dpi < 72 || dpi > 1000)
         {
             MessageBox.Show("DPI должен быть числом от 72 до 1000.",
                 "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
+            return false;
         }
 
         var profile = DeviceProfileCombo.SelectedItem as DeviceProfile ?? _profiles[0];
@@ -292,12 +312,15 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
             var options = new JsonSerializerOptions { WriteIndented = true };
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, options));
-            StatusText.Text = "Сохранено: " + _settingsPath;
+            if (showSuccess)
+                StatusText.Text = "Сохранено: " + _settingsPath;
+            return true;
         }
         catch (Exception ex)
         {
             MessageBox.Show("Не удалось сохранить настройки. " + ex.Message,
                 "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
         }
     }
 }

@@ -24,9 +24,12 @@ This roadmap is staged so that each layer can be tested before the next one depe
 ## Phase 3 — Kernel and root
 - [ ] Establish a reproducible kernel build.
 - [ ] Match kernel configuration to the selected Android image.
-- [ ] Build and validate a KernelSU-enabled guest kernel/boot image for the selected Android image.
+- [ ] Pin the Android-x86 9.0-r2 source manifest and verify the exact 4.19.110 kernel source/configuration.
+- [ ] Build a stock x86_64 kernel + matching modules/initramfs (Root OFF).
+- [ ] Integrate pinned KernelSU v0.9.5 in a separate kernel worktree and verify kprobes/configuration (legacy experimental Root ON).
+- [ ] Build and QEMU-boot-test both kernel profiles against the same Android guest and disposable disks.
 - [x] Add an optional Root preference in the launcher, disabled by default, with a safe startup guard until the guest integration is ready.
-- [ ] Apply Root mode by selecting the matching boot image/kernel after a full guest restart.
+- [ ] Connect Root mode to validated kernel/initramfs profile selection and a clean guest restart.
 - [ ] Add user-visible root permission management inside Android.
 
 ## Phase 4 — Device Manager and settings

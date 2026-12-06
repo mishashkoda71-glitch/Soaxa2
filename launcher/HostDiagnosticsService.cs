@@ -112,4 +112,7 @@ internal static class HostDiagnosticsService
 
     private static string FormatBytes(ulong bytes) =>
         $"{bytes / (1024d * 1024 * 1024):F2} GiB";
+
+    private static string FormatBytes(long bytes) =>
+        $"{bytes / (1024d * 1024 * 1024):F2} GiB";
 }

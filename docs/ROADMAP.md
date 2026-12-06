@@ -77,7 +77,8 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [x] QCOW2 internal snapshots: create, list, restore, and delete while the guest is shut down (runtime validation still pending).
 - [x] Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.
 - [ ] Backup and import/export Android data and profiles.
-- [x] Host diagnostics report and privacy-conscious ZIP support bundle (review logs before sharing).\n- [ ] Crash recovery, stale-process detection, and guided recovery.
+- [x] Host diagnostics report and privacy-conscious ZIP support bundle (review logs before sharing).
+- [ ] Crash recovery, stale-process detection, and guided recovery.
 - [ ] Installer and uninstaller.
 - [ ] Update mechanism and release checks.
 - [ ] Compatibility matrix and clean-machine testing.

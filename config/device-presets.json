@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "description": "Editable device profile templates. Values marked null must be filled from verified device specifications before a preset is advertised as accurate.",
+  "presets": [
+    {
+      "id": "custom",
+      "name": "Custom device",
+      "manufacturer": null,
+      "brand": null,
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": 1080,
+        "height": 2400,
+        "densityDpi": null,
+        "refreshRateHz": 120
+      },
+      "notes": "User-defined profile. Set values to match the target app and guest image."
+    },
+    {
+      "id": "samsung-galaxy",
+      "name": "Samsung Galaxy (editable template)",
+      "manufacturer": "Samsung",
+      "brand": "Samsung",
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": null,
+        "height": null,
+        "densityDpi": null,
+        "refreshRateHz": null
+      },
+      "notes": "Choose an exact Galaxy model and populate verified specifications before use."
+    },
+    {
+      "id": "google-pixel",
+      "name": "Google Pixel (editable template)",
+      "manufacturer": "Google",
+      "brand": "google",
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": null,
+        "height": null,
+        "densityDpi": null,
+        "refreshRateHz": null
+      },
+      "notes": "Choose an exact Pixel model and populate verified specifications before use."
+    },
+    {
+      "id": "xiaomi",
+      "name": "Xiaomi (editable template)",
+      "manufacturer": "Xiaomi",
+      "brand": "Xiaomi",
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": null,
+        "height": null,
+        "densityDpi": null,
+        "refreshRateHz": null
+      },
+      "notes": "Choose an exact Xiaomi model and populate verified specifications before use."
+    },
+    {
+      "id": "asus-rog",
+      "name": "ASUS ROG Phone (editable template)",
+      "manufacturer": "ASUSTeK COMPUTER INC.",
+      "brand": "asus",
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": null,
+        "height": null,
+        "densityDpi": null,
+        "refreshRateHz": null
+      },
+      "notes": "Choose an exact ROG Phone model and populate verified specifications before use."
+    }
+  ]
+}

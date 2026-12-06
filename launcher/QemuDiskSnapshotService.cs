@@ -11,6 +11,7 @@ internal static class QemuDiskSnapshotService
     public static async Task<string> ListAsync(string qemuImgPath, string diskPath)
     {
         ValidateInputs(qemuImgPath, diskPath);
+        using var diskLock = QemuDiskLockService.AcquireExclusive(diskPath);
         return await RunAsync(qemuImgPath, ["-f", "qcow2", "snapshot", "-l", Path.GetFullPath(diskPath)]);
     }
 
@@ -18,6 +19,7 @@ internal static class QemuDiskSnapshotService
     {
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
+        using var diskLock = QemuDiskLockService.AcquireExclusive(diskPath);
         _ = await RunAsync(qemuImgPath,
             ["-f", "qcow2", "snapshot", "-c", name, Path.GetFullPath(diskPath)]);
     }
@@ -26,6 +28,7 @@ internal static class QemuDiskSnapshotService
     {
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
+        using var diskLock = QemuDiskLockService.AcquireExclusive(diskPath);
         _ = await RunAsync(qemuImgPath,
             ["-f", "qcow2", "snapshot", "-a", name, Path.GetFullPath(diskPath)]);
     }
@@ -34,6 +37,7 @@ internal static class QemuDiskSnapshotService
     {
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
+        using var diskLock = QemuDiskLockService.AcquireExclusive(diskPath);
         _ = await RunAsync(qemuImgPath,
             ["-f", "qcow2", "snapshot", "-d", name, Path.GetFullPath(diskPath)]);
     }

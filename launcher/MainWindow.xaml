@@ -128,7 +128,7 @@
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
                             <TextBlock Text="Профиль телефона" FontSize="17" FontWeight="SemiBold"/>
-                            <TextBlock Text="Модель устройства" Foreground="{StaticResource MutedText}"
+                            <TextBlock Text="Шаблон устройства (пока только описание)" Foreground="{StaticResource MutedText}"
                                        Margin="0,12,0,0"/>
                             <ComboBox x:Name="DeviceProfileCombo" DisplayMemberPath="Name"
                                       SelectionChanged="DeviceProfileCombo_SelectionChanged"/>
@@ -136,8 +136,11 @@
                             <TextBox x:Name="ManufacturerText"/>
                             <TextBlock Text="Название модели" Foreground="{StaticResource MutedText}"/>
                             <TextBox x:Name="ModelText"/>
-                            <TextBlock Text="Версия Android" Foreground="{StaticResource MutedText}"/>
-                            <ComboBox x:Name="AndroidVersionCombo"/>
+                            <TextBlock Text="Эти поля пока не меняют свойства Android внутри гостевой системы."
+                                       Foreground="{StaticResource MutedText}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <TextBlock Text="Версия Android (определяется образом)" Foreground="{StaticResource MutedText}"/>
+                            <ComboBox x:Name="AndroidVersionCombo" IsEnabled="False"/>
                         </StackPanel>
                     </Border>
 
@@ -161,17 +164,17 @@
                             <TextBlock Text="Экран и графика" FontSize="17" FontWeight="SemiBold"/>
                             <TextBlock Text="Разрешение" Foreground="{StaticResource MutedText}"
                                        Margin="0,12,0,0"/>
-                            <ComboBox x:Name="ResolutionCombo"/>
+                            <ComboBox x:Name="ResolutionCombo" IsEnabled="False"/>
                             <TextBlock Text="Плотность экрана (DPI)"
                                        Foreground="{StaticResource MutedText}"/>
-                            <TextBox x:Name="DpiText"/>
+                            <TextBox x:Name="DpiText" IsEnabled="False"/>
                             <TextBlock Text="Рендерер" Foreground="{StaticResource MutedText}"/>
-                            <ComboBox x:Name="RendererCombo"/>
+                            <ComboBox x:Name="RendererCombo" IsEnabled="False"/>
                             <TextBlock Text="Ограничение FPS" Foreground="{StaticResource MutedText}"/>
-                            <ComboBox x:Name="FpsCombo"/>
-                            <CheckBox x:Name="ShowFpsCheck" Content="Показывать счётчик FPS"
+                            <ComboBox x:Name="FpsCombo" IsEnabled="False"/>
+                            <CheckBox x:Name="ShowFpsCheck" IsEnabled="False" Content="Показывать счётчик FPS"
                                       Foreground="{StaticResource MainText}" Margin="0,3,0,0"/>
-                            <TextBlock Text="120 FPS — значение ограничения по умолчанию. Фактическая частота зависит от игры, Android-образа, рендерера и дисплея."
+                            <TextBlock Text="Разрешение, DPI, рендерер и FPS пока не подключены к QEMU/Android и не влияют на гостевую систему. Элементы заблокированы, чтобы не создавать впечатление, что эти параметры уже работают."
                                        Foreground="{StaticResource MutedText}" TextWrapping="Wrap"
                                        FontSize="12" Margin="0,10,0,0"/>
                         </StackPanel>

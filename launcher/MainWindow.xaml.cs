@@ -452,6 +452,43 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ExportDiagnosticBundleButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new SaveFileDialog
+            {
+                Title = "Экспорт диагностического архива SOAXA2",
+                Filter = "ZIP archive (*.zip)|*.zip",
+                FileName = "SOAXA2-diagnostics.zip",
+                AddExtension = true,
+                DefaultExt = ".zip"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            string report = HostDiagnosticsService.CreateReport(
+                QemuPathText.Text.Trim(),
+                AndroidIsoPathText.Text.Trim(),
+                AndroidDiskPathText.Text.Trim());
+
+            DiagnosticBundleService.Create(dialog.FileName, report, _qemuLogPath);
+            StatusText.Text = "Диагностический архив сохранён: " + dialog.FileName;
+            MessageBox.Show(
+                "Архив создан. Перед отправкой проверь журналы: они могут содержать локальные пути и сведения об устройстве. " +
+                "Файл настроек и данные аккаунтов в архив не включаются.\n\n" + dialog.FileName,
+                "SOAXA2 — экспорт диагностики",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось создать диагностический архив.";
+            MessageBox.Show(ex.Message, "SOAXA2 — ошибка экспорта",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void VerifyButton_Click(object sender, RoutedEventArgs e)
     {
         try

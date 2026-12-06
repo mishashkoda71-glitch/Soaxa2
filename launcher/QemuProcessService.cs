@@ -71,7 +71,8 @@ internal static class QemuProcessService
         Task<string> stderrTask = process.StandardError.ReadToEndAsync();
         if (!process.WaitForExit(timeoutMilliseconds))
         {
-            process.Kill(entireProcessTree: true);
+            try { process.Kill(entireProcessTree: true); } catch { }
+            try { process.WaitForExit(5000); } catch { }
             throw new TimeoutException($"Команда не ответила за {timeoutMilliseconds / 1000} секунд: " + executable);
         }
 
@@ -87,37 +88,40 @@ internal static class QemuProcessService
     {
         if (!File.Exists(qemuImgPath))
             throw new FileNotFoundException("qemu-img.exe не найден.", qemuImgPath);
-        if (File.Exists(outputPath))
+        if (sizeGiB is < 8 or > 256)
+            throw new ArgumentOutOfRangeException(nameof(sizeGiB), "Размер QCOW2 должен быть от 8 до 256 ГБ.");
+
+        string fullOutputPath = Path.GetFullPath(outputPath);
+        if (File.Exists(fullOutputPath))
             throw new IOException("Файл уже существует. Выбери новый путь, чтобы не перезаписать данные.");
 
-        string? directory = Path.GetDirectoryName(outputPath);
+        string? directory = Path.GetDirectoryName(fullOutputPath);
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
 
-        var startInfo = new ProcessStartInfo
+        try
         {
-            FileName = qemuImgPath,
-            WorkingDirectory = Path.GetDirectoryName(qemuImgPath) ?? AppContext.BaseDirectory,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true
-        };
-        startInfo.ArgumentList.Add("create");
-        startInfo.ArgumentList.Add("-f");
-        startInfo.ArgumentList.Add("qcow2");
-        startInfo.ArgumentList.Add(outputPath);
-        startInfo.ArgumentList.Add($"{Math.Clamp(sizeGiB, 8, 256)}G");
+            _ = RunTool(qemuImgPath,
+                ["create", "-f", "qcow2", fullOutputPath, $"{sizeGiB}G"],
+                2 * 60 * 1000);
 
-        using var process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Не удалось запустить qemu-img.");
-        string stdout = process.StandardOutput.ReadToEnd();
-        string stderr = process.StandardError.ReadToEnd();
-        process.WaitForExit();
+            string info = RunTool(qemuImgPath,
+                ["info", "--output=json", "-f", "qcow2", fullOutputPath]);
+            using JsonDocument document = JsonDocument.Parse(info);
+            if (!document.RootElement.TryGetProperty("format", out var format) ||
+                !string.Equals(format.GetString(), "qcow2", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Созданный файл не прошёл проверку формата QCOW2.");
 
-        if (process.ExitCode != 0)
-            throw new InvalidOperationException(
-                $"qemu-img завершился с кодом {process.ExitCode}. {stderr} {stdout}".Trim());
+            long expectedSize = checked((long)sizeGiB * 1024 * 1024 * 1024);
+            if (!document.RootElement.TryGetProperty("virtual-size", out var size) ||
+                size.GetInt64() != expectedSize)
+                throw new InvalidDataException("Размер созданного QCOW2-диска не совпадает с запрошенным.");
+        }
+        catch
+        {
+            try { if (File.Exists(fullOutputPath)) File.Delete(fullOutputPath); } catch { }
+            throw;
+        }
     }
 
     public static void CloneDiskImage(string qemuImgPath, string sourcePath, string destinationPath)
@@ -165,6 +169,7 @@ internal static class QemuProcessService
             if (!process.WaitForExit(10 * 60 * 1000))
             {
                 try { process.Kill(entireProcessTree: true); } catch { }
+                try { process.WaitForExit(5000); } catch { }
                 throw new TimeoutException("Копирование виртуального диска превысило 10 минут.");
             }
 

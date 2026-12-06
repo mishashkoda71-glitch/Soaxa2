@@ -16,7 +16,8 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [x] Add QEMU log rotation and exportable host diagnostic report.\n- [ ] Add structured machine-readable runtime logs and diagnostic bundle export.
 
 ## Phase 2 — Android boot
-- [ ] Select a maintained production Android x86_64 guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md).\n- [ ] Validate the legacy Android-x86 9.0-r2 image only as a separate KernelSU proof-of-concept, not as the production guest.
+- [ ] Select a maintained production Android x86_64 guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md).
+- [ ] Validate the legacy Android-x86 9.0-r2 image only as a separate KernelSU proof-of-concept, not as the production guest.
 - [ ] Boot Android to a usable interface.
 - [ ] Validate storage, networking, input, audio, and ADB.
 - [x] Add APK file selection and installation through ADB with localhost-only QEMU port forwarding (guest ADB listener still must be available).

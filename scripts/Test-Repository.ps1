@@ -85,6 +85,19 @@ if ($qemuServiceCode -notmatch 'tcp:127\.0\.0\.1:\{qmpPort\},server=on,wait=off'
 }
 Write-Host "[OK] QEMU management endpoint is loopback-only."
 
+$qemuDefaultsPath = Get-RepoPath "emulator/config/qemu-defaults.json"
+$qemuDefaults = Get-Content -LiteralPath $qemuDefaultsPath -Raw | ConvertFrom-Json -Depth 100
+if ($qemuDefaults.network.adbForward.hostAddress -ne "127.0.0.1" -or
+    $qemuDefaults.network.adbForward.guestPort -ne 5555 -or
+    $qemuDefaults.network.adbForward.hostPort -ne 0 -or
+    $qemuDefaults.network.adbForward.hostPortAllocation -ne "dynamic-loopback" -or
+    $qemuDefaults.management.listenAddress -ne "127.0.0.1" -or
+    $qemuDefaults.management.port -ne 0 -or
+    $qemuDefaults.management.portAllocation -ne "dynamic-loopback") {
+    throw "QEMU defaults must describe dynamic localhost-only ADB and QMP ports; zero is a launcher-side template sentinel."
+}
+Write-Host "[OK] QEMU config template matches dynamic localhost port allocation."
+
 if ($hostDiagnosticsCode -notmatch 'GlobalMemoryStatusEx' -or
     $hostDiagnosticsCode -notmatch 'CreateReport' -or
     $launcherCode -notmatch 'HostDiagnosticsService\.CreateReport') {

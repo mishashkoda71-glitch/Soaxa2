@@ -35,7 +35,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [x] Add an optional Root preference in the launcher, disabled by default, with a safe startup guard until the guest integration is ready.
 
 - [ ] Add KernelSU Next Manager and verify controlled su permissions.
-- [ ] Add per-tester cloned QCOW2 profiles so sister testing cannot alter the primary VM disk.
+- [x] Add an offline QCOW2 clone action for a separate tester disk; full multi-profile management remains planned.
 
 ## Phase 4 — Device Manager and settings
 - [ ] Implement editable device profiles.

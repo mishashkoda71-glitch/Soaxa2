@@ -15,6 +15,7 @@ public partial class MainWindow : Window
         "SOAXA2", "Configs", "settings.json");
 
     private bool _loading;
+    private bool _snapshotOperationInProgress;
     private Process? _qemuProcess;
     private int _adbHostPort;
     private int _qmpPort;
@@ -386,11 +387,13 @@ public partial class MainWindow : Window
 
     private async void CreateSnapshotButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!TryBeginSnapshotOperation())
+            return;
+
         try
         {
             var (qemuImg, disk) = GetSnapshotInputs();
             string name = SnapshotNameText.Text.Trim();
-            CreateSnapshotButtonState(false);
             StatusText.Text = "Создание снимка QCOW2…";
             await QemuDiskSnapshotService.CreateAsync(qemuImg, disk, name);
             StatusText.Text = "Снимок создан: " + name;
@@ -402,11 +405,14 @@ public partial class MainWindow : Window
             StatusText.Text = "Не удалось создать снимок диска.";
             MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
-        finally { CreateSnapshotButtonState(true); }
+        finally { EndSnapshotOperation(); }
     }
 
     private async void ListSnapshotsButton_Click(object sender, RoutedEventArgs e)
     {
+        if (!TryBeginSnapshotOperation())
+            return;
+
         try
         {
             var (qemuImg, disk) = GetSnapshotInputs();
@@ -420,6 +426,7 @@ public partial class MainWindow : Window
             StatusText.Text = "Не удалось получить список снимков.";
             MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+        finally { EndSnapshotOperation(); }
     }
 
     private async void RestoreSnapshotButton_Click(object sender, RoutedEventArgs e)
@@ -429,6 +436,9 @@ public partial class MainWindow : Window
             $"Восстановить снимок «{name}»? Текущее состояние виртуального диска будет заменено состоянием выбранной контрольной точки. Сначала создай новый снимок, если хочешь сохранить текущее состояние.",
             "SOAXA2 — подтверждение восстановления",
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        if (!TryBeginSnapshotOperation())
             return;
 
         try
@@ -444,6 +454,7 @@ public partial class MainWindow : Window
             StatusText.Text = "Не удалось восстановить снимок.";
             MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+        finally { EndSnapshotOperation(); }
     }
 
     private async void DeleteSnapshotButton_Click(object sender, RoutedEventArgs e)
@@ -451,6 +462,9 @@ public partial class MainWindow : Window
         string name = SnapshotNameText.Text.Trim();
         if (MessageBox.Show($"Удалить снимок «{name}»? Это действие нельзя отменить.",
             "SOAXA2 — удаление снимка", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        if (!TryBeginSnapshotOperation())
             return;
 
         try
@@ -464,11 +478,28 @@ public partial class MainWindow : Window
             StatusText.Text = "Не удалось удалить снимок.";
             MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+        finally { EndSnapshotOperation(); }
+    }
+
+    private bool TryBeginSnapshotOperation()
+    {
+        if (_snapshotOperationInProgress)
+            return false;
+
+        _snapshotOperationInProgress = true;
+        CreateSnapshotButtonState(false);
+        return true;
+    }
+
+    private void EndSnapshotOperation()
+    {
+        _snapshotOperationInProgress = false;
+        CreateSnapshotButtonState(true);
     }
 
     private void CreateSnapshotButtonState(bool enabled)
     {
-        // Prevent repeated snapshot commands while a disk operation is in progress.
+        // Prevent overlapping QCOW2 snapshot commands while a disk operation is in progress.
         foreach (var button in FindVisualChildren<Button>(this))
         {
             if (button.Content?.ToString() is "Создать снимок" or "Список снимков" or

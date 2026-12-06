@@ -14,6 +14,12 @@ on:
   pull_request:
     paths:
       - "launcher/**"
+      - "config/**"
+      - "emulator/config/**"
+      - "scripts/**"
+      - "docs/**"
+      - "README.md"
+      - ".gitignore"
       - ".github/workflows/launcher-build.yml"
   workflow_dispatch:
 

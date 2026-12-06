@@ -55,6 +55,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InitializeOptions();
+        DllModuleRootText.Text = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            "SOAXA2", "Modules", "DLL");
         LoadSettings();
     }
 
@@ -798,6 +801,64 @@ public partial class MainWindow : Window
         {
             StatusText.Text = "Не удалось удалить профиль.";
             MessageBox.Show(ex.Message, "SOAXA2 — профили", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void RefreshDllModulesButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            DllModuleList.ItemsSource = DllModuleCatalogService.List(DllModuleRootText.Text);
+            StatusText.Text = "Каталог DLL обновлён.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось прочитать каталог DLL.";
+            MessageBox.Show(ex.Message, "AXIOM Mod Center", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void EnableDllModuleButton_Click(object sender, RoutedEventArgs e)
+    {
+        SetDllModuleEnabled(enabled: true);
+    }
+
+    private void DisableDllModuleButton_Click(object sender, RoutedEventArgs e)
+    {
+        SetDllModuleEnabled(enabled: false);
+    }
+
+    private void SetDllModuleEnabled(bool enabled)
+    {
+        if (DllModuleList.SelectedItem is not DllModuleEntry selected)
+        {
+            MessageBox.Show("Сначала выбери DLL-модуль в списке.",
+                "AXIOM Mod Center", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (selected.Enabled == enabled)
+        {
+            MessageBox.Show(enabled ? "Этот модуль уже находится в Installed." : "Этот модуль уже отключён.",
+                "AXIOM Mod Center", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        string action = enabled ? "переместить в Installed" : "переместить в Disabled";
+        if (MessageBox.Show(
+            $"Переместить {selected.Name} в папку {action}? Файл не будет загружен в игру.",
+            "AXIOM Mod Center", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            DllModuleCatalogService.SetEnabled(DllModuleRootText.Text, selected.Name, enabled);
+            DllModuleList.ItemsSource = DllModuleCatalogService.List(DllModuleRootText.Text);
+            StatusText.Text = enabled ? "Модуль перемещён в Installed." : "Модуль перемещён в Disabled.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось переместить DLL-модуль.";
+            MessageBox.Show(ex.Message, "AXIOM Mod Center", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

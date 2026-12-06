@@ -11,7 +11,7 @@ internal static class QemuDiskSnapshotService
     public static async Task<string> ListAsync(string qemuImgPath, string diskPath)
     {
         ValidateInputs(qemuImgPath, diskPath);
-        return await RunAsync(qemuImgPath, ["snapshot", "-l", "-f", "qcow2", Path.GetFullPath(diskPath)]);
+        return await RunAsync(qemuImgPath, ["-f", "qcow2", "snapshot", "-l", Path.GetFullPath(diskPath)]);
     }
 
     public static async Task CreateAsync(string qemuImgPath, string diskPath, string name)
@@ -19,7 +19,7 @@ internal static class QemuDiskSnapshotService
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
         _ = await RunAsync(qemuImgPath,
-            ["snapshot", "-c", name, "-f", "qcow2", Path.GetFullPath(diskPath)]);
+            ["-f", "qcow2", "snapshot", "-c", name, Path.GetFullPath(diskPath)]);
     }
 
     public static async Task RestoreAsync(string qemuImgPath, string diskPath, string name)
@@ -27,7 +27,7 @@ internal static class QemuDiskSnapshotService
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
         _ = await RunAsync(qemuImgPath,
-            ["snapshot", "-a", name, "-f", "qcow2", Path.GetFullPath(diskPath)]);
+            ["-f", "qcow2", "snapshot", "-a", name, Path.GetFullPath(diskPath)]);
     }
 
     public static async Task DeleteAsync(string qemuImgPath, string diskPath, string name)
@@ -35,7 +35,7 @@ internal static class QemuDiskSnapshotService
         ValidateInputs(qemuImgPath, diskPath);
         ValidateName(name);
         _ = await RunAsync(qemuImgPath,
-            ["snapshot", "-d", name, "-f", "qcow2", Path.GetFullPath(diskPath)]);
+            ["-f", "qcow2", "snapshot", "-d", name, Path.GetFullPath(diskPath)]);
     }
 
     private static void ValidateInputs(string qemuImgPath, string diskPath)

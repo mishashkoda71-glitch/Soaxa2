@@ -1,0 +1,35 @@
+# .NET / Visual Studio
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+TestResults/
+
+# Build outputs
+artifacts/
+publish/
+*.msix
+*.msi
+*.exe
+
+# Local VM images and installer media
+*.qcow2
+*.qcow2.*
+*.iso
+*.img
+*.vhd
+*.vhdx
+
+# Local Android packages and generated native modules
+*.apk
+modules/dll/Installed/*.dll
+modules/dll/Disabled/*.dll
+modules/plugins/*.dll
+modules/visuals/*.dll
+*.so
+
+# Runtime data
+*.log
+logs/

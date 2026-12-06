@@ -60,7 +60,7 @@ Use **Отдельные экземпляры SOAXA2** in the launcher to open a
 - The original/default instance keeps its existing settings path under `%LOCALAPPDATA%\\SOAXA2\\Configs`.
 - Named instances store settings and named configuration profiles under `%LOCALAPPDATA%\\SOAXA2\\Instances\\<name>`.
 - Each process receives its own dynamically allocated localhost ADB/QMP ports and QEMU log.
-- Configure a different QCOW2 disk in every running instance. Instance locks protect settings, not Android disk files; never select the same writable QCOW2 disk in two running VMs.
+- Configure a different QCOW2 disk in every running instance. SOAXA2 uses an exclusive sidecar lock to prevent its own instances, snapshot commands, or clone commands from using the same disk simultaneously. This does not protect against launching QEMU manually outside SOAXA2.
 
 Never open one writable QCOW2 disk from two running VM instances at the same time. Keep a backup before testing unfamiliar games or system modifications.
 

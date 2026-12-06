@@ -206,6 +206,24 @@ public partial class MainWindow : Window
         }
     }
 
+    private void VerifyButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string report = QemuProcessService.ValidateInstallation(
+                QemuPathText.Text.Trim(), AndroidDiskPathText.Text.Trim());
+            StatusText.Text = report.Replace(Environment.NewLine, " · ");
+            MessageBox.Show(report, "Диагностика SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Диагностика: обнаружена проблема.";
+            MessageBox.Show("Проверка не пройдена.\n\n" + ex.Message,
+                "Диагностика SOAXA2", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void StartAndroidButton_Click(object sender, RoutedEventArgs e)
     {
         if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > 65536 ||

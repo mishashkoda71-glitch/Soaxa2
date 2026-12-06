@@ -8,7 +8,7 @@ For a conservative compatibility test, Android-x86 9.0-r2 is available from the 
 
 - https://sourceforge.net/projects/android-x86/files/
 
-This is an old Android 9 release (published in 2022). It is suitable only for a basic boot/install experiment, not as a secure or modern daily-use Android system. Do not sign into personal accounts or use it for sensitive data.
+This is an old Android 9 release from the 2020-era 9.0-r2 line. It is suitable only for a basic boot/install experiment, not as a secure or modern daily-use Android system. Do not sign into personal accounts or use it for sensitive data.
 
 BlissOS 20.2 Desktop Alpha is newer, but its published download notes describe emulated support for KVM/QEMU instances. SOAXA2's initial Windows TCG profile is not KVM, so this image is not the first recommended test target until compatibility is confirmed.
 
@@ -43,9 +43,9 @@ SOAXA2 includes an APK installer panel. It uses Android Debug Bridge (ADB) to in
 1. Install the Android SDK Platform-Tools package and locate `adb.exe` inside its `platform-tools` folder. Official download/documentation: https://developer.android.com/tools/adb
 2. Start the Android guest from SOAXA2 and wait until the Android launcher is visible.
 3. In SOAXA2, browse to `adb.exe`, choose the APK file, and click **Установить APK в Android**.
-4. The launcher connects to `127.0.0.1:5555` and runs `adb install -r -t` for the selected package. Existing app data is normally retained when Android permits an in-place update with the same signing key.
+4. The launcher connects to the dynamically selected host-loopback ADB port shown in the status line and forwards it to guest TCP port 5555. It then runs `adb install -r -t` for the selected package. Existing app data is normally retained when Android permits an in-place update with the same signing key.
 
-QEMU user-mode networking forwards host loopback TCP port 5555 to guest TCP port 5555. The host side is explicitly bound to `127.0.0.1`, not exposed to the LAN. The QEMU Machine Protocol (QMP) control socket is separately bound to `127.0.0.1:5556`; SOAXA2 uses it to request guest power-down. The launcher prevents closing while QEMU is still running so the VM is not silently orphaned. Android-x86 documents ADB connections on port 5555 and QEMU NAT port forwarding for this workflow: https://www.android-x86.org/documentation/debug.html
+QEMU user-mode networking forwards a dynamically selected host port on `127.0.0.1` to guest TCP port 5555. The QMP control socket also uses a separate dynamically selected localhost port. Both ports are allocated per launcher process and displayed in the launcher status line; neither endpoint is exposed to the LAN. SOAXA2 uses QMP to request guest power-down. The launcher prevents closing while QEMU is still running so the VM is not silently orphaned. Android-x86 documents ADB connections on guest port 5555 and QEMU NAT port forwarding for this workflow: https://www.android-x86.org/documentation/debug.html
 
 The guest image must have `adbd` listening on TCP port 5555. If ADB reports connection refused or times out, that image has not enabled the required ADB listener; the launcher will report the connection failure instead of claiming the APK was installed. ADB debugging grants powerful control over the guest, so keep the port bound to localhost and close the VM when not in use.
 
@@ -58,6 +58,6 @@ Never open one writable QCOW2 disk from two running VM instances at the same tim
 ## Limitations of this first profile
 
 - QEMU TCG is software CPU emulation and is expected to be much slower than hardware virtualization.
-- The initial virtual display is standard VGA. GPU acceleration, audio tuning, snapshots, device-property profiles are not complete. ADB-based APK installation is implemented, but requires a guest image with ADB TCP port 5555 available.
+- The initial virtual display is standard VGA. GPU acceleration, audio tuning, and device-property profiles are not complete. QCOW2 snapshot create/list/restore/delete controls are implemented, but still need runtime validation against a real guest disk. ADB-based APK installation is implemented, but requires a guest image with ADB TCP port 5555 available.
 - Android-x86 compatibility varies by image, kernel, and virtual hardware. A successful QEMU process start does not prove that Android has booted.
 - The launcher does not download third-party operating-system images automatically. Verify the publisher and file integrity before use.

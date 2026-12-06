@@ -16,7 +16,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Start and stop a minimal test virtual machine.
 - [x] Document the non-Hyper-V execution path and its performance trade-offs.
 - [x] Add QEMU log rotation and exportable host diagnostic report.
-- [ ] Add structured machine-readable runtime logs and diagnostic bundle export.
+- [ ] Add structured machine-readable runtime logs.\n- [x] Add diagnostic ZIP export with host report and bounded QEMU log inclusion (review logs before sharing).
 
 ## Phase 2 — Android boot
 - [ ] Select a maintained production Android x86_64 guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md).

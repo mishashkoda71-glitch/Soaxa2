@@ -72,12 +72,15 @@
                                 <TextBox x:Name="AndroidDiskPathText" Margin="0,0,8,0"/>
                             </DockPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                <Button Content="Создать виртуальный диск (32 ГБ)" Click="CreateDiskButton_Click"
+                                <Button Content="Создать диск (32 ГБ)" Click="CreateDiskButton_Click"
                                         Padding="12,7" Margin="0,0,8,0"/>
                                 <Button Content="Проверить QEMU и диск" Click="VerifyButton_Click"
                                         Padding="12,7"/>
                             </StackPanel>
-                            <TextBlock Text="Выбери ISO и создай пустой QCOW2-диск. При запуске с ISO откроется установщик Android; после установки очисти поле ISO и запускай систему с диска."
+                            <Button Content="Создать отдельный диск для тестировщика"
+                                    Click="CloneTesterDiskButton_Click" HorizontalAlignment="Left"
+                                    Padding="12,7" Margin="0,0,0,10"/>
+                            <TextBlock Text="Клонируй выключенный Android-диск для сестры или другого тестировщика. У тестировщика будут отдельные приложения, настройки и данные. Чтобы вернуться к основному профилю, снова выбери исходный QCOW2-файл."
                                        Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>

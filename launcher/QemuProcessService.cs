@@ -135,6 +135,7 @@ internal static class QemuProcessService
             throw new FileNotFoundException("Исходный QCOW2-диск не найден.", sourcePath);
 
         string fullSourcePath = Path.GetFullPath(sourcePath);
+        using var sourceDiskLock = QemuDiskLockService.AcquireExclusive(fullSourcePath);
         string fullDestinationPath = Path.GetFullPath(destinationPath);
         if (string.Equals(fullSourcePath, fullDestinationPath, StringComparison.OrdinalIgnoreCase))
             throw new IOException("Исходный и целевой пути диска должны отличаться.");

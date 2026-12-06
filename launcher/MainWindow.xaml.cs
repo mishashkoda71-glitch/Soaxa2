@@ -65,10 +65,9 @@ public partial class MainWindow : Window
             "Auto", "Software (fallback)", "VirGL (if supported)",
             "ANGLE (if supported)"
         };
-        FpsCombo.ItemsSource = new[] { 30, 60, 90, 120, 144, 165, 240,  unlimitedFps() };
+        FpsCombo.ItemsSource = new[] { 30, 60, 90, 120, 144, 165, 240 };
     }
 
-    private static int unlimitedFps() => 0;
 
     private void LoadSettings()
     {

@@ -114,11 +114,11 @@
                     <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
-                            <TextBlock Text="Root-доступ (KernelSU)" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Root-доступ (KernelSU Next)" FontSize="17" FontWeight="SemiBold"/>
                             <CheckBox x:Name="RootEnabledCheck"
                                       Content="Включить Root после перезапуска Android"
                                       Foreground="{StaticResource MainText}" Margin="0,12,0,0"/>
-                            <TextBlock Text="По умолчанию выключено. Переключатель сохраняет предпочтение, но загрузка с KernelSU пока не подключена: для настоящего Root нужна совместимая Android-сборка и ядро с KernelSU. До завершения интеграции запуск с включённым Root будет остановлен, чтобы не создавать ложное ощущение Root-доступа."
+                            <TextBlock Text="По умолчанию выключено. Переключатель сохраняет предпочтение, но загрузка с KernelSU Next пока не подключена: для настоящего Root нужна совместимая Android-сборка и ядро с KernelSU Next. До завершения интеграции запуск с включённым Root будет остановлен, чтобы не создавать ложное ощущение Root-доступа."
                                        Foreground="{StaticResource MutedText}" FontSize="12"
                                        TextWrapping="Wrap" Margin="0,8,0,0"/>
                         </StackPanel>

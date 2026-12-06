@@ -1,0 +1,38 @@
+# Preparing the first Android guest image
+
+## Current bring-up target
+
+The first SOAXA2 Windows bring-up targets an x86_64 Android installer ISO and a QEMU QCOW2 virtual disk. The initial Windows profile uses QEMU TCG software emulation; it does not depend on Hyper-V, but it can be very slow.
+
+For a conservative compatibility test, Android-x86 9.0-r2 is available from the project's SourceForge release page:
+
+- https://sourceforge.net/projects/android-x86/files/
+
+This is an old Android 9 release (published in 2022). It is suitable only for a basic boot/install experiment, not as a secure or modern daily-use Android system. Do not sign into personal accounts or use it for sensitive data.
+
+BlissOS 20.2 Desktop Alpha is newer, but its published download notes describe emulated support for KVM/QEMU instances. SOAXA2's initial Windows TCG profile is not KVM, so this image is not the first recommended test target until compatibility is confirmed.
+
+## Files required on the Windows host
+
+1. A Windows QEMU package containing:
+   - `qemu-system-x86_64.exe`
+   - `qemu-img.exe`
+2. An x86_64 Android installer ISO.
+3. Free disk space for a virtual disk. The default SOAXA2 disk is 32 GiB, dynamically allocated; it does not immediately occupy all 32 GiB.
+
+## Install through SOAXA2
+
+1. Open SOAXA2 and select `qemu-system-x86_64.exe`.
+2. Select the Android x86_64 `.iso` installer.
+3. Click **Create virtual disk (32 GB)** and choose a new `.qcow2` path.
+4. Click **Start Android**. QEMU should boot the installer ISO first.
+5. In the Android-x86 installer, choose the QEMU virtual disk as the installation target. Double-check the target: formatting it erases its contents. The selected QCOW2 file is the virtual disk, not a physical Windows drive.
+6. If the installer asks to create a partition table, create a GPT/MBR partition layout as required by the installer, then install Android and its bootloader to that virtual disk.
+7. Shut down the guest. Clear the ISO path in SOAXA2 and start again; the launcher then boots from the QCOW2 disk.
+
+## Limitations of this first profile
+
+- QEMU TCG is software CPU emulation and is expected to be much slower than hardware virtualization.
+- The initial virtual display is standard VGA. GPU acceleration, audio tuning, snapshots, ADB integration, and device-property profiles are not complete.
+- Android-x86 compatibility varies by image, kernel, and virtual hardware. A successful QEMU process start does not prove that Android has booted.
+- The launcher does not download third-party operating-system images automatically. Verify the publisher and file integrity before use.

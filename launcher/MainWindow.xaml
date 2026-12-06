@@ -187,7 +187,7 @@
             <TextBlock x:Name="StatusText" Text="Настройки ещё не сохранены"
                        Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Запустить Android" Click="StartAndroidButton_Click"
+                <Button x:Name="StartAndroidButton" Content="Запустить Android" Click="StartAndroidButton_Click"
                         MinWidth="150" Margin="0,0,10,0"/>
                 <Button x:Name="StopAndroidButton" Content="Остановить Android" Click="StopAndroidButton_Click"
                         MinWidth="160" Margin="0,0,10,0"/>

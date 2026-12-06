@@ -31,6 +31,7 @@ public partial class MainWindow : Window
         public bool ShowFps { get; set; }
         public string QemuExecutablePath { get; set; } = "";
         public string AndroidDiskPath { get; set; } = "";
+        public string AndroidIsoPath { get; set; } = "";
     }
 
     private readonly List<DeviceProfile> _profiles =
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
             ShowFpsCheck.IsChecked = settings.ShowFps;
             QemuPathText.Text = settings.QemuExecutablePath;
             AndroidDiskPathText.Text = settings.AndroidDiskPath;
+            AndroidIsoPathText.Text = settings.AndroidIsoPath;
             StatusText.Text = "Настройки загружены";
         }
         catch (Exception ex)
@@ -132,6 +134,18 @@ public partial class MainWindow : Window
             QemuPathText.Text = dialog.FileName;
     }
 
+    private void BrowseIsoButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите установочный ISO Android x86_64",
+            Filter = "ISO images (*.iso)|*.iso|All files (*.*)|*.*",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog() == true)
+            AndroidIsoPathText.Text = dialog.FileName;
+    }
+
     private void BrowseDiskButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog
@@ -142,6 +156,50 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog() == true)
             AndroidDiskPathText.Text = dialog.FileName;
+    }
+
+    private void CreateDiskButton_Click(object sender, RoutedEventArgs e)
+    {
+        string qemu = QemuPathText.Text.Trim();
+        if (!File.Exists(qemu))
+        {
+            MessageBox.Show("Сначала укажи существующий qemu-system-x86_64.exe.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        string qemuImg = Path.Combine(Path.GetDirectoryName(qemu)!, "qemu-img.exe");
+        if (!File.Exists(qemuImg))
+        {
+            MessageBox.Show("Рядом с QEMU не найден qemu-img.exe. Укажи полную установку QEMU.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        string defaultDisk = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "SOAXA2", "VMs", "Android", "system.qcow2");
+        var dialog = new SaveFileDialog
+        {
+            Title = "Создать виртуальный диск Android",
+            Filter = "QEMU QCOW2 disk (*.qcow2)|*.qcow2",
+            FileName = Path.GetFileName(defaultDisk),
+            InitialDirectory = Path.GetDirectoryName(defaultDisk)
+        };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            QemuProcessService.CreateDiskImage(qemuImg, dialog.FileName, 32);
+            AndroidDiskPathText.Text = dialog.FileName;
+            StatusText.Text = "Создан пустой QCOW2-диск 32 ГБ (динамически расширяемый).";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Не удалось создать виртуальный диск: " + ex.Message, "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void StartAndroidButton_Click(object sender, RoutedEventArgs e)
@@ -169,12 +227,23 @@ public partial class MainWindow : Window
             return;
         }
 
+        string iso = AndroidIsoPathText.Text.Trim();
+        if (!string.IsNullOrWhiteSpace(iso) && !File.Exists(iso))
+        {
+            MessageBox.Show("Выбранный ISO-файл не найден.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         int cores = (int?)CpuCoresCombo.SelectedItem ?? 4;
         try
         {
-            var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram);
+            var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
+                string.IsNullOrWhiteSpace(iso) ? null : iso);
             Process.Start(startInfo);
-            StatusText.Text = "Команда QEMU запущена. Рендеринг: базовый VGA, ускорение: TCG.";
+            StatusText.Text = string.IsNullOrWhiteSpace(iso)
+                ? "QEMU запущен с виртуального диска. Ускорение: TCG."
+                : "Запущен установщик с ISO. После установки убери ISO из поля и загружайся с диска.";
         }
         catch (Exception ex)
         {
@@ -214,7 +283,8 @@ public partial class MainWindow : Window
             FpsLimit = (int?)FpsCombo.SelectedItem ?? 120,
             ShowFps = ShowFpsCheck.IsChecked == true,
             QemuExecutablePath = QemuPathText.Text.Trim(),
-            AndroidDiskPath = AndroidDiskPathText.Text.Trim()
+            AndroidDiskPath = AndroidDiskPathText.Text.Trim(),
+            AndroidIsoPath = AndroidIsoPathText.Text.Trim()
         };
 
         try

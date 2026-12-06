@@ -150,6 +150,24 @@
                     <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
+                            <TextBlock Text="AXIOM Mod Center — DLL-каталог" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Организация игровых DLL-файлов по папкам Installed и Disabled. Каталог не загружает DLL в процессы и не обходит защиту игр."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,8"/>
+                            <TextBox x:Name="DllModuleRootText" Margin="0,0,0,8"/>
+                            <WrapPanel>
+                                <Button Content="Обновить список" Click="RefreshDllModulesButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                                <Button Content="Включить модуль" Click="EnableDllModuleButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                                <Button Content="Отключить модуль" Click="DisableDllModuleButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                            </WrapPanel>
+                            <ListBox x:Name="DllModuleList" Height="120" DisplayMemberPath="DisplayName"/>
+                            <TextBlock Text="Переключение перемещает файл между папками. Само по себе оно не подключает модификацию к игре. Используй только модули, разрешённые правилами конкретной игры."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
+                            Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
                             <TextBlock Text="Root-доступ (KernelSU Next)" FontSize="17" FontWeight="SemiBold"/>
                             <CheckBox x:Name="RootEnabledCheck"
                                       Content="Включить Root после перезапуска Android"

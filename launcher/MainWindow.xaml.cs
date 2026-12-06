@@ -808,9 +808,17 @@ public partial class MainWindow : Window
     {
         try
         {
+            string path = GetNamedProfilePath();
+            if (File.Exists(path) &&
+                MessageBox.Show(
+                    $"Профиль «{Path.GetFileNameWithoutExtension(path)}» уже существует. Перезаписать его?",
+                    "SOAXA2 — подтверждение перезаписи",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
             if (!SaveCurrentSettings(showSuccess: false))
                 return;
-            string path = GetNamedProfilePath();
+
             Directory.CreateDirectory(GetProfileDirectory());
             File.Copy(_settingsPath, path, overwrite: true);
             StatusText.Text = "Профиль сохранён: " + Path.GetFileName(path);

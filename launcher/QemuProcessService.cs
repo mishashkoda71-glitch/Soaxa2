@@ -1,12 +1,88 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 
 namespace SOAXA2.Launcher;
 
 internal static class QemuProcessService
 {
     private static readonly object LogLock = new();
+
+    public static string ValidateInstallation(string executablePath, string diskImagePath)
+    {
+        if (!File.Exists(executablePath))
+            throw new FileNotFoundException("Не найден qemu-system-x86_64.exe.", executablePath);
+
+        string qemuImgPath = Path.Combine(
+            Path.GetDirectoryName(executablePath) ?? AppContext.BaseDirectory, "qemu-img.exe");
+        if (!File.Exists(qemuImgPath))
+            throw new FileNotFoundException("Рядом с QEMU не найден qemu-img.exe.", qemuImgPath);
+
+        string version = RunTool(executablePath, ["--version"]);
+        if (string.IsNullOrWhiteSpace(version))
+            throw new InvalidOperationException("QEMU не вернул номер версии.");
+
+        string report = "QEMU: " + version.Split('\n', StringSplitOptions.RemoveEmptyEntries)[0].Trim();
+
+        if (!string.IsNullOrWhiteSpace(diskImagePath))
+        {
+            if (!File.Exists(diskImagePath))
+                throw new FileNotFoundException("Файл виртуального диска не найден.", diskImagePath);
+
+            string info = RunTool(qemuImgPath,
+                ["info", "--output=json", "-f", "qcow2", Path.GetFullPath(diskImagePath)]);
+            using JsonDocument document = JsonDocument.Parse(info);
+            string? format = document.RootElement.TryGetProperty("format", out var formatElement)
+                ? formatElement.GetString() : null;
+            if (!string.Equals(format, "qcow2", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Выбранный файл не распознан как QCOW2.");
+
+            long virtualSize = document.RootElement.TryGetProperty("virtual-size", out var sizeElement)
+                ? sizeElement.GetInt64() : 0;
+            report += Environment.NewLine +
+                $"Диск: QCOW2, виртуальный размер {virtualSize / (1024d * 1024 * 1024):F1} ГБ.";
+        }
+        else
+        {
+            report += Environment.NewLine + "Диск не выбран — проверена только установка QEMU.";
+        }
+
+        return report + Environment.NewLine + "Проверка завершена успешно.";
+    }
+
+    private static string RunTool(string executable, IEnumerable<string> arguments)
+    {
+        var info = new ProcessStartInfo
+        {
+            FileName = executable,
+            WorkingDirectory = Path.GetDirectoryName(executable) ?? AppContext.BaseDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        foreach (string argument in arguments)
+            info.ArgumentList.Add(argument);
+
+        using var process = Process.Start(info)
+            ?? throw new InvalidOperationException("Не удалось запустить: " + executable);
+        Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync();
+        Task<string> stderrTask = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(15000))
+        {
+            process.Kill(entireProcessTree: true);
+            throw new TimeoutException("Команда QEMU не ответила за 15 секунд: " + executable);
+        }
+
+        Task.WaitAll(stdoutTask, stderrTask);
+        string output = (stdoutTask.Result + Environment.NewLine + stderrTask.Result).Trim();
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException(
+                $"Команда завершилась с кодом {process.ExitCode}: {output}");
+        return output;
+    }
+
     public static void CreateDiskImage(string qemuImgPath, string outputPath, int sizeGiB)
     {
         if (!File.Exists(qemuImgPath))
@@ -44,7 +120,6 @@ internal static class QemuProcessService
                 $"qemu-img завершился с кодом {process.ExitCode}. {stderr} {stdout}".Trim());
     }
 
-
     public static Process Start(string executablePath, ProcessStartInfo startInfo, string logPath)
     {
         if (!File.Exists(executablePath))
@@ -59,7 +134,7 @@ internal static class QemuProcessService
         startInfo.RedirectStandardOutput = true;
         startInfo.RedirectStandardError = true;
 
-        AppendLog(logPath, $"\\n===== SOAXA2 QEMU start: {DateTimeOffset.Now:O} =====");
+        AppendLog(logPath, $"\n===== SOAXA2 QEMU start: {DateTimeOffset.Now:O} =====");
         AppendLog(logPath, $"Executable: {executablePath}");
         AppendLog(logPath, $"Arguments: {string.Join(" ", startInfo.ArgumentList)}");
 
@@ -110,9 +185,6 @@ internal static class QemuProcessService
             UseShellExecute = false
         };
 
-        // TCG is software emulation: it avoids a Hyper-V dependency but is slower
-        // than hardware-assisted virtualization. This initial profile targets
-        // x86_64 Android guest images and a broadly compatible VGA device.
         string[] arguments =
         [
             "-machine", "q35",
@@ -132,9 +204,7 @@ internal static class QemuProcessService
         ];
 
         if (!string.IsNullOrWhiteSpace(installerIsoPath))
-        {
             arguments = arguments.Concat(["-cdrom", Path.GetFullPath(installerIsoPath)]).ToArray();
-        }
 
         foreach (string argument in arguments)
             startInfo.ArgumentList.Add(argument);

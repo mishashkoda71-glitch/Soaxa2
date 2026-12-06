@@ -60,12 +60,12 @@ public partial class MainWindow : Window
     private void InitializeOptions()
     {
         DeviceProfileCombo.ItemsSource = _profiles;
-        AndroidVersionCombo.ItemsSource = new[]
-        {
-            "Android image not installed", "Android 15", "Android 14",
-            "Android 13", "Android 12"
-        };
-        CpuCoresCombo.ItemsSource = new[] { 1, 2, 4, 6, 8, 10, 12 };
+        AndroidVersionCombo.ItemsSource = new[] { "Определяется выбранным Android-образом" };
+        AndroidVersionCombo.SelectedIndex = 0;
+        int logicalCpuCount = Math.Max(1, Environment.ProcessorCount);
+        CpuCoresCombo.ItemsSource = new[] { 1, 2, 4, 6, 8, 10, 12 }
+            .Where(cores => cores <= logicalCpuCount)
+            .ToArray();
         ResolutionCombo.ItemsSource = new[]
         {
             "1280x720", "1600x900", "1920x1080", "2560x1440",
@@ -96,7 +96,8 @@ public partial class MainWindow : Window
                 _profiles.FirstOrDefault(p => p.Id == settings.DeviceProfileId) ?? _profiles[0];
             ManufacturerText.Text = settings.Manufacturer;
             ModelText.Text = settings.Model;
-            AndroidVersionCombo.SelectedItem = settings.AndroidVersion;
+            // Android version is determined by the selected guest image; this selector is not implemented yet.
+            AndroidVersionCombo.SelectedIndex = 0;
             CpuCoresCombo.SelectedItem = settings.CpuCores;
             RamText.Text = settings.RamMiB.ToString();
             ResolutionCombo.SelectedItem = settings.Resolution;
@@ -376,10 +377,11 @@ public partial class MainWindow : Window
 
     private void StartAndroidButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > 65536 ||
+        int maximumGuestRamMiB = GetMaximumGuestRamMiB();
+        if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > maximumGuestRamMiB ||
             !int.TryParse(DpiText.Text, out _))
         {
-            MessageBox.Show("Сначала проверьте значения RAM и DPI.", "SOAXA2",
+            MessageBox.Show($"RAM должна быть от 1024 до {maximumGuestRamMiB} МБ и DPI должен быть числом.", "SOAXA2",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -452,11 +454,23 @@ public partial class MainWindow : Window
         SaveCurrentSettings(showSuccess: true);
     }
 
+    private static int GetMaximumGuestRamMiB()
+    {
+        long availableBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        if (availableBytes <= 0)
+            return 65536;
+
+        long hostMemoryMiB = availableBytes / (1024L * 1024L);
+        long reserveMiB = Math.Max(2048L, hostMemoryMiB / 4L);
+        return (int)Math.Clamp(hostMemoryMiB - reserveMiB, 1024L, 65536L);
+    }
+
     private bool SaveCurrentSettings(bool showSuccess)
     {
-        if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > 65536)
+        int maximumGuestRamMiB = GetMaximumGuestRamMiB();
+        if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > maximumGuestRamMiB)
         {
-            MessageBox.Show("RAM должна быть числом от 1024 до 65536 МБ.",
+            MessageBox.Show($"RAM должна быть числом от 1024 до {maximumGuestRamMiB} МБ с учётом памяти хоста.",
                 "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -474,7 +488,7 @@ public partial class MainWindow : Window
             DeviceProfileId = profile.Id,
             Manufacturer = ManufacturerText.Text.Trim(),
             Model = ModelText.Text.Trim(),
-            AndroidVersion = AndroidVersionCombo.SelectedItem?.ToString() ?? "Android image not installed",
+            AndroidVersion = "Определяется выбранным Android-образом",
             CpuCores = (int?)CpuCoresCombo.SelectedItem ?? 4,
             RamMiB = ram,
             Resolution = ResolutionCombo.SelectedItem?.ToString() ?? "1920x1080",

@@ -55,6 +55,25 @@
                     <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
+                            <TextBlock Text="QEMU и Android-образ" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Путь к qemu-system-x86_64.exe" Foreground="{StaticResource MutedText}" Margin="0,12,0,0"/>
+                            <DockPanel Margin="0,5,0,12">
+                                <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseQemuButton_Click" Padding="12,6"/>
+                                <TextBox x:Name="QemuPathText" Margin="0,0,8,0"/>
+                            </DockPanel>
+                            <TextBlock Text="Путь к виртуальному диску Android (.qcow2)" Foreground="{StaticResource MutedText}"/>
+                            <DockPanel Margin="0,5,0,12">
+                                <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseDiskButton_Click" Padding="12,6"/>
+                                <TextBox x:Name="AndroidDiskPathText" Margin="0,0,8,0"/>
+                            </DockPanel>
+                            <TextBlock Text="Для первого запуска требуется совместимый Android-x86_64 образ в формате QCOW2 и установленный QEMU. Пока образ не выбран, запуск недоступен."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
+                            Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
                             <TextBlock Text="Профиль телефона" FontSize="17" FontWeight="SemiBold"/>
                             <TextBlock Text="Модель устройства" Foreground="{StaticResource MutedText}"
                                        Margin="0,12,0,0"/>
@@ -111,8 +130,11 @@
         <DockPanel Grid.Row="2" Margin="0,18,0,0">
             <TextBlock x:Name="StatusText" Text="Настройки ещё не сохранены"
                        Foreground="{StaticResource MutedText}" VerticalAlignment="Center"/>
-            <Button DockPanel.Dock="Right" Content="Сохранить настройки"
-                    Click="SaveButton_Click" MinWidth="170"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Запустить Android" Click="StartAndroidButton_Click"
+                        MinWidth="150" Margin="0,0,10,0"/>
+                <Button Content="Сохранить настройки" Click="SaveButton_Click" MinWidth="170"/>
+            </StackPanel>
         </DockPanel>
     </Grid>
 </Window>

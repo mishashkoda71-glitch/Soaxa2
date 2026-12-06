@@ -26,7 +26,7 @@ internal static class ApkInstallService
             throw new InvalidOperationException(
                 $"Не удалось подключиться к Android на {deviceSerial}. " +
                 "Убедись, что SOAXA2 запущен, Android полностью загрузился и в гостевой системе доступен ADB по TCP-порту 5555. " +
-                "Проверь также, что порт 5555 не занят другой программой. Ответ ADB: " + connect);
+                "Проверь, что Android слушает гостевой TCP-порт 5555 и локальное подключение не блокируется. Ответ ADB: " + connect);
         }
 
         string install = await RunAdbAsync(adbExecutablePath,

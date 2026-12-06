@@ -36,9 +36,22 @@ SOAXA2 keeps Root disabled by default and blocks VM startup if Root is requested
 6. If the installer asks to create a partition table, create a GPT/MBR partition layout as required by the installer, then install Android and its bootloader to that virtual disk.
 7. Shut down the guest. Clear the ISO path in SOAXA2 and start again; the launcher then boots from the QCOW2 disk.
 
+## Installing APK files from Windows
+
+SOAXA2 includes an APK installer panel. It uses Android Debug Bridge (ADB) to install a selected APK into the running guest.
+
+1. Install the Android SDK Platform-Tools package and locate `adb.exe` inside its `platform-tools` folder. Official download/documentation: https://developer.android.com/tools/adb
+2. Start the Android guest from SOAXA2 and wait until the Android launcher is visible.
+3. In SOAXA2, browse to `adb.exe`, choose the APK file, and click **Установить APK в Android**.
+4. The launcher connects to `127.0.0.1:5555` and runs `adb install -r -t` for the selected package. Existing app data is normally retained when Android permits an in-place update with the same signing key.
+
+QEMU user-mode networking forwards host loopback TCP port 5555 to guest TCP port 5555. The host side is explicitly bound to `127.0.0.1`, not exposed to the LAN. Android-x86 documents ADB connections on port 5555 and QEMU NAT port forwarding for this workflow: https://www.android-x86.org/documentation/debug.html
+
+The guest image must have `adbd` listening on TCP port 5555. If ADB reports connection refused or times out, that image has not enabled the required ADB listener; the launcher will report the connection failure instead of claiming the APK was installed. ADB debugging grants powerful control over the guest, so keep the port bound to localhost and close the VM when not in use.
+
 ## Limitations of this first profile
 
 - QEMU TCG is software CPU emulation and is expected to be much slower than hardware virtualization.
-- The initial virtual display is standard VGA. GPU acceleration, audio tuning, snapshots, ADB integration, and device-property profiles are not complete.
+- The initial virtual display is standard VGA. GPU acceleration, audio tuning, snapshots, device-property profiles are not complete. ADB-based APK installation is implemented, but requires a guest image with ADB TCP port 5555 available.
 - Android-x86 compatibility varies by image, kernel, and virtual hardware. A successful QEMU process start does not prove that Android has booted.
 - The launcher does not download third-party operating-system images automatically. Verify the publisher and file integrity before use.

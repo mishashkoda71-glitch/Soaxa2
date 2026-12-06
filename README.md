@@ -83,6 +83,7 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 ## Project documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [Android guest image selection](docs/ANDROID_GUEST_SELECTION.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Android image setup](docs/ANDROID_IMAGE_SETUP.md)
 - [KernelSU x86_64 plan](docs/KERNELSU_X86_64_PLAN.md)

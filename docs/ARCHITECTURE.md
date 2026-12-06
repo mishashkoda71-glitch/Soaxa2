@@ -103,9 +103,16 @@ The launcher owns:
 - Do not overwrite user profiles during updates.
 - Show effective settings separately from requested settings when a host or guest limitation applies.
 
-## Diagnostics and logging\n\n- The launcher can export a host report containing Windows version/architecture, process architecture, logical processor count, physical/available RAM, system-drive free space, and the configured QEMU/Android file paths.\n- QEMU stdout/stderr is written to `%LOCALAPPDATA%\\SOAXA2\\Logs\\qemu.log`; the active log is rotated at 5 MiB to a single `.1` backup. Logging failures do not terminate QEMU event handling.\n- The report does not claim to detect firmware virtualization state, GPU capabilities, or working Android render backends.\n\n## Current implementation status
+## Diagnostics and logging
 
-This document defines the initial design. It does not claim that the emulator, renderer, Android image, KernelSU integration, DLL loading, or launcher has already been implemented.
+- The launcher can export a host report containing Windows version/architecture, process architecture, logical processor count, physical/available RAM, system-drive free space, and the configured QEMU/Android file paths.
+- Each launcher process writes QEMU stdout/stderr to its own `%LOCALAPPDATA%\\SOAXA2\\Logs\\qemu-<instance-id>.log`; each active log is rotated at 5 MiB to a single `.1` backup. Logging failures do not terminate QEMU event handling.
+- The diagnostic ZIP includes the host report and available QEMU logs, but excludes launcher settings and account data. Logs may contain local paths; review them before sharing.
+- The report does not claim to detect firmware virtualization state, GPU capabilities, or working Android render backends.
+
+## Current implementation status
+
+This document combines the target architecture with the current bring-up status. The Windows WPF launcher, QEMU process wrapper, QCOW2 disk/snapshot utilities, named launcher profiles, host diagnostics, ADB installer workflow, and DLL file organizer exist in source. The Android guest image, guest boot, renderer, KernelSU integration, Google services, and in-guest features remain unselected or unvalidated. A launcher build is not evidence that the Android guest works.
 
 ## QCOW2 snapshots
 

@@ -242,7 +242,27 @@ internal static class QemuProcessService
     private static void AppendLog(string path, string line)
     {
         lock (LogLock)
-            File.AppendAllText(path, line + Environment.NewLine);
+        {
+            try
+            {
+                const long maximumLogBytes = 5 * 1024 * 1024;
+                if (File.Exists(path) && new FileInfo(path).Length >= maximumLogBytes)
+                {
+                    string backupPath = path + ".1";
+                    File.Move(path, backupPath, overwrite: true);
+                }
+
+                File.AppendAllText(path, line + Environment.NewLine);
+            }
+            catch (IOException)
+            {
+                // Logging must never crash the QEMU process event handlers.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Keep the emulator lifecycle independent from log-file permissions.
+            }
+        }
     }
 
     public static async Task RequestGuestShutdownAsync(int port, TimeSpan timeout)

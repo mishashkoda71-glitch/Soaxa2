@@ -106,3 +106,7 @@ The launcher owns:
 ## Diagnostics and logging\n\n- The launcher can export a host report containing Windows version/architecture, process architecture, logical processor count, physical/available RAM, system-drive free space, and the configured QEMU/Android file paths.\n- QEMU stdout/stderr is written to `%LOCALAPPDATA%\\SOAXA2\\Logs\\qemu.log`; the active log is rotated at 5 MiB to a single `.1` backup. Logging failures do not terminate QEMU event handling.\n- The report does not claim to detect firmware virtualization state, GPU capabilities, or working Android render backends.\n\n## Current implementation status
 
 This document defines the initial design. It does not claim that the emulator, renderer, Android image, KernelSU integration, DLL loading, or launcher has already been implemented.
+
+## QCOW2 snapshots
+
+The launcher uses the adjacent `qemu-img.exe` to manage internal QCOW2 snapshots. Create/list/restore/delete operations are blocked while the QEMU guest process is running. Snapshot names are restricted to 1–48 ASCII letters, digits, dots, underscores, and hyphens. Each qemu-img operation has a five-minute timeout. Restore and delete require an explicit confirmation in the UI. Snapshots are stored inside the selected QCOW2 image; they are not a substitute for an independent backup or a cloned disk.

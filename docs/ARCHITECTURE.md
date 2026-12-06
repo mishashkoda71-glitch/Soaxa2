@@ -89,7 +89,7 @@ A profile changes the virtual device configuration and reported Android properti
 
 ### 6. Launcher and Settings
 The launcher owns:
-- Device profiles, named instance windows, and per-instance settings/profile folders guarded by exclusive instance locks.
+- Device profiles, named instance windows, per-instance settings/profile folders guarded by exclusive instance locks, and QCOW2 sidecar locks held during VM/snapshot/clone operations.
 - CPU, RAM, display, renderer, FPS, audio, input, storage, network, and ADB settings.
 - Module management and per-game profiles.
 - Logs, diagnostics, snapshots, and update status.

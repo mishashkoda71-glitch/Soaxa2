@@ -53,6 +53,15 @@ The guest image must have `adbd` listening on TCP port 5555. If ADB reports conn
 
 Shut down the Android guest completely, then use **Создать отдельный диск для тестировщика** in the launcher. SOAXA2 uses `qemu-img convert` to create an independent QCOW2 copy and selects that copy as the active disk. The tester's installed games, accounts, and app data remain separate from the original disk. To return to the original profile, browse to the original QCOW2 path again.
 
+### Separate SOAXA2 launcher instances
+
+Use **Отдельные экземпляры SOAXA2** in the launcher to open another named window. Each instance name is validated and held by an exclusive lock so the same instance settings are not opened by two processes at once.
+
+- The original/default instance keeps its existing settings path under `%LOCALAPPDATA%\\SOAXA2\\Configs`.
+- Named instances store settings and named configuration profiles under `%LOCALAPPDATA%\\SOAXA2\\Instances\\<name>`.
+- Each process receives its own dynamically allocated localhost ADB/QMP ports and QEMU log.
+- Configure a different QCOW2 disk in every running instance. Instance locks protect settings, not Android disk files; never select the same writable QCOW2 disk in two running VMs.
+
 Never open one writable QCOW2 disk from two running VM instances at the same time. Keep a backup before testing unfamiliar games or system modifications.
 
 ## Limitations of this first profile

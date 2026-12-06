@@ -716,6 +716,12 @@ public partial class MainWindow : Window
         StartAndroidButton.IsEnabled = false;
         try
         {
+            if (_qemuProcess is { HasExited: true } completedProcess)
+            {
+                completedProcess.Dispose();
+                _qemuProcess = null;
+            }
+
             if (_qemuProcess is { HasExited: false })
             {
                 MessageBox.Show("SOAXA2 уже запущен. Сначала закрой текущее окно виртуальной машины.",
@@ -733,12 +739,34 @@ public partial class MainWindow : Window
 
             var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
                 string.IsNullOrWhiteSpace(iso) ? null : iso, _adbHostPort, _qmpPort);
-            _qemuProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
-            await Task.Delay(1200);
-            if (_qemuProcess.HasExited)
+            Process startedProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
+            _qemuProcess = startedProcess;
+            startedProcess.Exited += (_, _) =>
             {
-                int exitCode = _qemuProcess.ExitCode;
-                _qemuProcess.Dispose();
+                int exitCode;
+                try { exitCode = startedProcess.ExitCode; }
+                catch (InvalidOperationException) { return; }
+
+                try
+                {
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        if (!ReferenceEquals(_qemuProcess, startedProcess))
+                            return;
+                        StatusText.Text = $"Процесс QEMU завершился (код {exitCode}). Если Android не загрузился или закрылся неожиданно, проверь журнал: {_qemuLogPath}";
+                    }));
+                }
+                catch (InvalidOperationException)
+                {
+                    // The window dispatcher may already be shutting down.
+                }
+            };
+
+            await Task.Delay(1200);
+            if (startedProcess.HasExited)
+            {
+                int exitCode = startedProcess.ExitCode;
+                startedProcess.Dispose();
                 _qemuProcess = null;
                 throw new InvalidOperationException(
                     $"QEMU завершился сразу после запуска (код {exitCode}). Подробности в журнале: {_qemuLogPath}");

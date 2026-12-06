@@ -54,6 +54,13 @@ The runtime installer will create the user-facing directories under the selected
 - Once supported images exist, changing the Root mode takes effect only after a full guest shutdown and restart. Root permission grants remain managed inside the guest by KernelSU.
 - ADB is exposed through an explicit per-instance setting.
 
+### 2A. Google Apps and account services
+- Google Play Store, Play Services, Google app, and Gmail are proprietary components; SOAXA2 must not redistribute them without authorization.
+- The guest build may support a user-supplied, licence-compatible GApps package, but only after its Android API level, x86_64 architecture, system partition requirements, and installation method are validated.
+- Ordinary `adb install` of individual APKs is not a substitute for a complete privileged GApps integration.
+- microG is an optional open-source compatibility layer, not official Google Play Services; it requires ROM signature-spoofing support and independent app testing.
+- Do not report Google services as supported until Play Store, Play Services, sign-in, Gmail, notifications, and restart behavior have passed tests on the exact guest image.
+
 ### 3. Device Manager
 Each virtual device profile may define:
 - Display name, manufacturer, brand, model, and device identifier properties.

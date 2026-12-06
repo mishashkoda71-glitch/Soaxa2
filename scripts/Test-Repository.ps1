@@ -135,6 +135,21 @@ if ($launcherCode -notmatch 'GetProfileDirectory' -or
     throw "Named launcher configuration profiles must support save, load, and delete actions."
 }
 Write-Host "[OK] Named launcher configuration profiles are wired."
+$moduleCatalogPath = Get-RepoPath "launcher/DllModuleCatalogService.cs"
+$moduleCatalogCode = Get-Content -LiteralPath $moduleCatalogPath -Raw
+if ($moduleCatalogCode -notmatch 'SearchOption.TopDirectoryOnly' -or
+    $moduleCatalogCode -notmatch 'Path.GetFileName' -or
+    $moduleCatalogCode -notmatch 'File.Move' -or
+    $moduleCatalogCode -notmatch 'Installed' -or
+    $moduleCatalogCode -notmatch 'Disabled' -or
+    $moduleCatalogCode -match 'LoadLibrary|CreateRemoteThread|WriteProcessMemory' -or
+    $launcherCode -notmatch 'DllModuleCatalogService.SetEnabled' -or
+    $xamlText -notmatch 'RefreshDllModulesButton_Click') {
+    throw "DLL catalog must safely organize files without process injection or DLL loading."
+}
+Write-Host "[OK] AXIOM DLL catalog organizes files only and does not inject or load them."
+
+
 
 
 

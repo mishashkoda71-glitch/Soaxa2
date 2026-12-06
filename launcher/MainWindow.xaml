@@ -75,7 +75,8 @@
                                 <Button Content="Создать диск (32 ГБ)" Click="CreateDiskButton_Click"
                                         Padding="12,7" Margin="0,0,8,0"/>
                                 <Button Content="Проверить QEMU и диск" Click="VerifyButton_Click"
-                                        Padding="12,7"/>
+                                        Padding="12,7" Margin="0,0,8,0"/>
+                                <Button Content="Отчёт о системе..." Click="SaveHostReportButton_Click" Padding="12,7"/>
                             </StackPanel>
                             <Button x:Name="CloneTesterDiskButton" Content="Создать отдельный диск для тестировщика"
                                     Click="CloneTesterDiskButton_Click" HorizontalAlignment="Left"

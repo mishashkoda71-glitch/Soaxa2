@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private int _qmpPort;
     private readonly string _qemuLogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SOAXA2", "Logs", "qemu.log");
+        "SOAXA2", "Logs", "qemu-" + Guid.NewGuid().ToString("N") + ".log");
 
     private sealed record DeviceProfile(string Id, string Name, string Manufacturer, string Model);
     private sealed class LauncherSettings

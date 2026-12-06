@@ -118,6 +118,7 @@ $snapshotServiceCode = Get-Content -LiteralPath $snapshotServicePath -Raw
 if ($snapshotServiceCode -notmatch 'snapshot' -or
     $snapshotServiceCode -notmatch 'ValidateName' -or
     $snapshotServiceCode -notmatch 'CommandTimeout' -or
+    $snapshotServiceCode -notmatch '\["-f", "qcow2", "snapshot"' -or
     $launcherCode -notmatch 'QemuDiskSnapshotService.CreateAsync' -or
     $launcherCode -notmatch 'QemuDiskSnapshotService.RestoreAsync' -or
     $launcherCode -notmatch 'GetSnapshotInputs' -or

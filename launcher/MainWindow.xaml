@@ -85,6 +85,32 @@
                     <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
+                            <TextBlock Text="Установка APK" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Android Debug Bridge (adb.exe)" Foreground="{StaticResource MutedText}"
+                                       Margin="0,12,0,0"/>
+                            <DockPanel Margin="0,5,0,12">
+                                <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseAdbButton_Click"
+                                        Padding="12,6"/>
+                                <TextBox x:Name="AdbPathText" Margin="0,0,8,0"/>
+                            </DockPanel>
+                            <TextBlock Text="APK-файл приложения" Foreground="{StaticResource MutedText}"/>
+                            <DockPanel Margin="0,5,0,12">
+                                <Button DockPanel.Dock="Right" Content="Выбрать APK..." Click="BrowseApkButton_Click"
+                                        Padding="12,6"/>
+                                <TextBox x:Name="ApkPathText" Margin="0,0,8,0" IsReadOnly="True"/>
+                            </DockPanel>
+                            <Button x:Name="InstallApkButton" Content="Установить APK в Android"
+                                    Click="InstallApkButton_Click" HorizontalAlignment="Left"
+                                    Padding="14,8" MinWidth="190"/>
+                            <TextBlock Text="Установка выполняется в запущенную виртуальную Android-систему через ADB. QEMU перенаправляет локальный порт 5555 в гостевую систему. Android-образ должен предоставлять ADB по TCP-порту 5555."
+                                       Foreground="{StaticResource MutedText}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
+                            Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
                             <TextBlock Text="Root-доступ (KernelSU)" FontSize="17" FontWeight="SemiBold"/>
                             <CheckBox x:Name="RootEnabledCheck"
                                       Content="Включить Root после перезапуска Android"

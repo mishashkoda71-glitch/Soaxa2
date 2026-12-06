@@ -63,7 +63,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Fullscreen and windowed modes.
 - [ ] Per-game resolution, FPS, and graphics profiles.
 - [x] Dynamic localhost ADB/QMP ports and separate QEMU logs allow separate launcher processes to avoid fixed-port collisions.
-- [x] Named instance windows with isolated settings/profiles, exclusive instance-name locks, and dynamic per-process ADB/QMP ports/logs.
+- [x] Named instance windows with isolated settings/profiles, exclusive instance-name locks, cross-process QCOW2 locks for VM/snapshot/clone operations, and dynamic per-process ADB/QMP ports/logs.
 - [ ] Dedicated multi-instance dashboard with lifecycle controls and automated safeguards against selecting a QCOW2 disk already in use.
 
 ## Phase 7 — AXIOM Mod Center

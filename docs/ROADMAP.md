@@ -9,11 +9,13 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Select and document a license with the project owner.
 
 ## Phase 1 — Windows host and QEMU proof of concept
-- [x] Export host diagnostics for Windows version/architecture, logical CPU count, physical RAM, system-drive free space, and configured QEMU/Android files.\n- [ ] Detect firmware virtualization capabilities, GPU details, and available render backends.
+- [x] Export host diagnostics for Windows version/architecture, logical CPU count, physical RAM, system-drive free space, and configured QEMU/Android files.
+- [ ] Detect firmware virtualization capabilities, GPU details, and available render backends.
 - [ ] Package or locate a pinned QEMU build.
 - [ ] Start and stop a minimal test virtual machine.
 - [ ] Document the non-Hyper-V execution path and its performance trade-offs.
-- [x] Add QEMU log rotation and exportable host diagnostic report.\n- [ ] Add structured machine-readable runtime logs and diagnostic bundle export.
+- [x] Add QEMU log rotation and exportable host diagnostic report.
+- [ ] Add structured machine-readable runtime logs and diagnostic bundle export.
 
 ## Phase 2 — Android boot
 - [ ] Select a maintained production Android x86_64 guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md).

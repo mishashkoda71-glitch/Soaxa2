@@ -436,7 +436,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void StartAndroidButton_Click(object sender, RoutedEventArgs e)
+    private async void StartAndroidButton_Click(object sender, RoutedEventArgs e)
     {
         int maximumGuestRamMiB = GetMaximumGuestRamMiB();
         if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > maximumGuestRamMiB ||
@@ -482,6 +482,7 @@ public partial class MainWindow : Window
         }
 
         int cores = (int?)CpuCoresCombo.SelectedItem ?? Math.Min(4, Environment.ProcessorCount);
+        StartAndroidButton.IsEnabled = false;
         try
         {
             if (_qemuProcess is { HasExited: false })
@@ -498,6 +499,15 @@ public partial class MainWindow : Window
             var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
                 string.IsNullOrWhiteSpace(iso) ? null : iso);
             _qemuProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
+            await Task.Delay(1200);
+            if (_qemuProcess.HasExited)
+            {
+                int exitCode = _qemuProcess.ExitCode;
+                _qemuProcess.Dispose();
+                _qemuProcess = null;
+                throw new InvalidOperationException(
+                    $"QEMU завершился сразу после запуска (код {exitCode}). Подробности в журнале: {_qemuLogPath}");
+            }
             StatusText.Text = (string.IsNullOrWhiteSpace(iso)
                 ? "QEMU запущен с виртуального диска. Ускорение: TCG. "
                 : "Запущен установщик с ISO. После установки убери ISO и загружайся с диска. ")
@@ -507,6 +517,10 @@ public partial class MainWindow : Window
         {
             MessageBox.Show("Не удалось запустить QEMU: " + ex.Message, "SOAXA2",
                 MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            StartAndroidButton.IsEnabled = true;
         }
     }
 

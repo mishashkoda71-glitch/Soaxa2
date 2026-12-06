@@ -91,3 +91,4 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 
 - QCOW2 internal snapshots: create, list, restore, and delete named checkpoints while Android is shut down. Snapshot restore and deletion require explicit confirmation.
 - Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.
+- AXIOM DLL catalog organizer: list DLLs in Installed/Disabled folders and move selected files between them. It does not load DLLs into game processes or bypass anti-cheat.

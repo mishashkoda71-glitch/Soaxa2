@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         public string Renderer { get; set; } = "Auto";
         public int FpsLimit { get; set; } = 120;
         public bool ShowFps { get; set; }
+        public bool RootEnabled { get; set; } = false;
         public string QemuExecutablePath { get; set; } = "";
         public string AndroidDiskPath { get; set; } = "";
         public string AndroidIsoPath { get; set; } = "";
@@ -102,6 +103,7 @@ public partial class MainWindow : Window
             RendererCombo.SelectedItem = settings.Renderer;
             FpsCombo.SelectedItem = settings.FpsLimit;
             ShowFpsCheck.IsChecked = settings.ShowFps;
+            RootEnabledCheck.IsChecked = settings.RootEnabled;
             QemuPathText.Text = settings.QemuExecutablePath;
             AndroidDiskPathText.Text = settings.AndroidDiskPath;
             AndroidIsoPathText.Text = settings.AndroidIsoPath;
@@ -234,6 +236,17 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (RootEnabledCheck.IsChecked == true)
+        {
+            MessageBox.Show(
+                "Root выбран, но KernelSU ещё не интегрирован в загрузочное ядро установленного Android-образа. " +
+                "Чтобы не запускать систему без настоящего Root, выключи переключатель. " +
+                "Поддержка Root появится после подготовки и проверки совместимого KernelSU-образа.",
+                "SOAXA2 — KernelSU пока недоступен",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         string qemu = QemuPathText.Text.Trim();
         string disk = AndroidDiskPathText.Text.Trim();
         if (!File.Exists(qemu))
@@ -321,6 +334,7 @@ public partial class MainWindow : Window
             Renderer = RendererCombo.SelectedItem?.ToString() ?? "Auto",
             FpsLimit = (int?)FpsCombo.SelectedItem ?? 120,
             ShowFps = ShowFpsCheck.IsChecked == true,
+            RootEnabled = RootEnabledCheck.IsChecked == true,
             QemuExecutablePath = QemuPathText.Text.Trim(),
             AndroidDiskPath = AndroidDiskPathText.Text.Trim(),
             AndroidIsoPath = AndroidIsoPathText.Text.Trim()

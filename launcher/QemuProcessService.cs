@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -242,6 +245,51 @@ internal static class QemuProcessService
             File.AppendAllText(path, line + Environment.NewLine);
     }
 
+    public static async Task RequestGuestShutdownAsync(int port, TimeSpan timeout)
+    {
+        using var cancellation = new CancellationTokenSource(timeout);
+        using var client = new TcpClient();
+        await client.ConnectAsync(IPAddress.Loopback, port, cancellation.Token);
+
+        using NetworkStream stream = client.GetStream();
+        using var reader = new StreamReader(stream, Encoding.UTF8, false, 1024, leaveOpen: true);
+        using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, leaveOpen: true)
+        {
+            AutoFlush = true
+        };
+
+        string? greeting = await reader.ReadLineAsync(cancellation.Token);
+        if (string.IsNullOrWhiteSpace(greeting) || !greeting.Contains("\"QMP\"", StringComparison.Ordinal))
+            throw new InvalidDataException("QEMU monitor не вернул корректное приветствие QMP.");
+
+        await SendQmpCommandAsync(reader, writer, "qmp_capabilities", "soaxa2-capabilities", cancellation.Token);
+        await SendQmpCommandAsync(reader, writer, "system_powerdown", "soaxa2-powerdown", cancellation.Token);
+    }
+
+    private static async Task SendQmpCommandAsync(
+        StreamReader reader, StreamWriter writer, string command, string id, CancellationToken cancellationToken)
+    {
+        string request = JsonSerializer.Serialize(new { execute = command, id });
+        await writer.WriteLineAsync(request.AsMemory(), cancellationToken);
+
+        while (true)
+        {
+            string? line = await reader.ReadLineAsync(cancellationToken);
+            if (line is null)
+                throw new IOException("Соединение с QEMU monitor закрыто до получения ответа.");
+
+            using JsonDocument response = JsonDocument.Parse(line);
+            JsonElement root = response.RootElement;
+            if (!root.TryGetProperty("id", out JsonElement responseId) ||
+                !string.Equals(responseId.ToString(), id, StringComparison.Ordinal))
+                continue;
+
+            if (root.TryGetProperty("error", out JsonElement error))
+                throw new InvalidOperationException("QEMU monitor отклонил команду " + command + ": " + error);
+            return;
+        }
+    }
+
     public static ProcessStartInfo CreateStartInfo(
         string executablePath,
         string diskImagePath,
@@ -267,6 +315,7 @@ internal static class QemuProcessService
             "-boot", string.IsNullOrWhiteSpace(installerIsoPath) ? "order=c" : "order=d,menu=on",
             "-vga", "std",
             "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:5555-:5555",
+            "-qmp", "tcp:127.0.0.1:5556,server=on,wait=off",
             "-device", "virtio-net-pci,netdev=net0",
             "-device", "qemu-xhci",
             "-device", "usb-kbd",

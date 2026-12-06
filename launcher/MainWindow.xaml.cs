@@ -10,9 +10,11 @@ namespace SOAXA2.Launcher;
 
 public partial class MainWindow : Window
 {
-    private readonly string _settingsPath = Path.Combine(
+    private string _instanceId = "default";
+    private string _settingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SOAXA2", "Configs", "settings.json");
+    private FileStream? _instanceLock;
 
     private bool _loading;
     private bool _snapshotOperationInProgress;
@@ -57,11 +59,114 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+
+        try
+        {
+            _instanceId = ResolveInstanceId(Environment.GetCommandLineArgs());
+            _settingsPath = ResolveSettingsPath(_instanceId);
+            AcquireInstanceLock();
+        }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(ex.Message, "SOAXA2 — экземпляр уже запущен или неверное имя",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            Application.Current.Shutdown();
+            return;
+        }
+
         InitializeOptions();
         DllModuleRootText.Text = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             "SOAXA2", "Modules", "DLL");
+        InstanceNameText.Text = _instanceId == "default" ? "gaming-2" : _instanceId + "-copy";
         LoadSettings();
+    }
+
+    private static string ResolveInstanceId(string[] arguments)
+    {
+        int optionIndex = Array.FindIndex(arguments, value =>
+            string.Equals(value, "--instance", StringComparison.OrdinalIgnoreCase));
+        if (optionIndex < 0)
+            return "default";
+        if (optionIndex + 1 >= arguments.Length)
+            throw new ArgumentException("После --instance укажи имя экземпляра SOAXA2.");
+
+        string instanceId = arguments[optionIndex + 1].Trim();
+        if (!IsValidInstanceId(instanceId))
+            throw new ArgumentException("Имя экземпляра: 1–32 символа, только латинские буквы, цифры, дефис и подчёркивание.");
+        return instanceId;
+    }
+
+    private static bool IsValidInstanceId(string value) =>
+        !string.IsNullOrWhiteSpace(value) && value.Length <= 32 &&
+        value.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+
+    private static string ResolveSettingsPath(string instanceId)
+    {
+        string root = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SOAXA2");
+        return string.Equals(instanceId, "default", StringComparison.OrdinalIgnoreCase)
+            ? Path.Combine(root, "Configs", "settings.json")
+            : Path.Combine(root, "Instances", instanceId, "settings.json");
+    }
+
+    private void AcquireInstanceLock()
+    {
+        string directory = Path.GetDirectoryName(_settingsPath)
+            ?? throw new InvalidOperationException("Не удалось определить папку настроек экземпляра.");
+        Directory.CreateDirectory(directory);
+        string lockPath = Path.Combine(directory, "instance.lock");
+        try
+        {
+            _instanceLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException ex)
+        {
+            throw new IOException(
+                $"Экземпляр «{_instanceId}» уже открыт в другом окне. Используй другое имя для отдельного экземпляра.", ex);
+        }
+    }
+
+    private void OpenNewInstanceButton_Click(object sender, RoutedEventArgs e)
+    {
+        string instanceId = InstanceNameText.Text.Trim();
+        if (!IsValidInstanceId(instanceId))
+        {
+            MessageBox.Show("Имя экземпляра: 1–32 символа, только латинские буквы, цифры, дефис и подчёркивание.",
+                "SOAXA2 — экземпляры", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (string.Equals(instanceId, _instanceId, StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Укажи другое имя: этот экземпляр уже открыт.",
+                "SOAXA2 — экземпляры", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            string executable = Environment.ProcessPath
+                ?? throw new InvalidOperationException("Не удалось определить путь к SOAXA2.");
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = executable,
+                UseShellExecute = false
+            };
+            if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet",
+                    StringComparison.OrdinalIgnoreCase))
+                startInfo.ArgumentList.Add(typeof(MainWindow).Assembly.Location);
+            startInfo.ArgumentList.Add("--instance");
+            startInfo.ArgumentList.Add(instanceId);
+
+            _ = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("Windows не запустил новый экземпляр SOAXA2.");
+            StatusText.Text = $"Открывается отдельный экземпляр «{instanceId}». Выбери для него другой QCOW2-диск.";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Не удалось открыть отдельный экземпляр: " + ex.Message,
+                "SOAXA2 — экземпляры", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void InitializeOptions()
@@ -575,7 +680,11 @@ public partial class MainWindow : Window
                 "Лаунчер останется открыт, пока QEMU использует виртуальный диск.",
                 "SOAXA2 — Android ещё работает",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
         }
+
+        _instanceLock?.Dispose();
+        _instanceLock = null;
     }
 
     private void SaveHostReportButton_Click(object sender, RoutedEventArgs e)
@@ -789,9 +898,14 @@ public partial class MainWindow : Window
 
     private string GetProfileDirectory()
     {
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SOAXA2", "Profiles");
+        if (string.Equals(_instanceId, "default", StringComparison.OrdinalIgnoreCase))
+        {
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SOAXA2", "Profiles");
+        }
+
+        return Path.Combine(Path.GetDirectoryName(_settingsPath)!, "Profiles");
     }
 
     private string GetNamedProfilePath()

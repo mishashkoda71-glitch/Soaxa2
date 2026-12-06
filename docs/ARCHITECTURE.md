@@ -38,6 +38,10 @@ The runtime installer will create the user-facing directories under the selected
 
 ### 1. Emulator Core
 - Owns QEMU process lifecycle, virtual machine configuration, storage, networking, and snapshots.
+- The first launcher integration targets an x86_64 Android guest disk in QCOW2 format.
+- The initial Windows launch profile uses QEMU TCG software emulation (`-accel tcg,thread=multi`) and a standard VGA device. This avoids a Hyper-V dependency but can be substantially slower than hardware-assisted virtualization.
+- Users select the QEMU executable and Android QCOW2 disk image in the launcher. No Android image or QEMU binary is bundled yet.
+- The initial QEMU launch profile is a bring-up path, not a guarantee that every Android image boots or that advanced GPU acceleration is available.
 - Exposes a stable internal interface to the launcher.
 - Uses only acceleration backends actually available on the host. Windows builds must not silently depend on Hyper-V. A software-emulation fallback may be provided, with a clear performance notice.
 - Hardware acceleration availability must be detected at runtime; do not promise a specific speed before checking host CPU and firmware settings.

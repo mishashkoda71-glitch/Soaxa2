@@ -33,8 +33,10 @@ if ($presetIds.Count -ne (@($presetIds | Select-Object -Unique)).Count) {
 
 $launcherPath = Get-RepoPath "launcher/MainWindow.xaml.cs"
 $xamlPath = Get-RepoPath "launcher/MainWindow.xaml"
+$qemuServicePath = Get-RepoPath "launcher/QemuProcessService.cs"
 $launcherCode = Get-Content -LiteralPath $launcherPath -Raw
 $xamlText = Get-Content -LiteralPath $xamlPath -Raw
+$qemuServiceCode = Get-Content -LiteralPath $qemuServicePath -Raw
 
 $codeProfileIds = @(
     [regex]::Matches($launcherCode, 'new\("([^"]+)"')
@@ -71,8 +73,8 @@ if ($missingHandlers.Count -gt 0) {
 }
 Write-Host "[OK] All XAML event handlers exist."
 
-if ($launcherCode -notmatch 'tcp:127\.0\.0\.1:5556,server=on,wait=off' -or
-    $launcherCode -notmatch 'RequestGuestShutdownAsync') {
+if ($qemuServiceCode -notmatch 'tcp:127\.0\.0\.1:5556,server=on,wait=off' -or
+    $qemuServiceCode -notmatch 'RequestGuestShutdownAsync') {
     throw "QEMU management must use the localhost-only QMP endpoint."
 }
 Write-Host "[OK] QEMU management endpoint is loopback-only."

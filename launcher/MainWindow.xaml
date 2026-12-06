@@ -104,6 +104,26 @@
                     <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
                             Padding="18" Margin="0,0,0,14">
                         <StackPanel>
+                            <TextBlock Text="Профили конфигурации" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="Сохраняй разные наборы настроек SOAXA2 отдельно: например, повседневный, игровой или тестовый."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,8"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="Имя профиля" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox x:Name="ProfileNameText" Text="Gaming" MinWidth="180"/>
+                            </DockPanel>
+                            <WrapPanel>
+                                <Button Content="Сохранить профиль" Click="SaveProfileButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                                <Button Content="Загрузить профиль" Click="LoadProfileButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                                <Button Content="Удалить профиль" Click="DeleteProfileButton_Click" Padding="12,7" Margin="0,0,8,8"/>
+                            </WrapPanel>
+                            <TextBlock Text="Профили хранятся локально в %LOCALAPPDATA%\\SOAXA2\\Profiles. Они не содержат данные Android-диска и аккаунтов."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{StaticResource PanelBackground}" CornerRadius="12"
+                            Padding="18" Margin="0,0,0,14">
+                        <StackPanel>
                             <TextBlock Text="Установка APK" FontSize="17" FontWeight="SemiBold"/>
                             <TextBlock Text="Android Debug Bridge (adb.exe)" Foreground="{StaticResource MutedText}"
                                        Margin="0,12,0,0"/>

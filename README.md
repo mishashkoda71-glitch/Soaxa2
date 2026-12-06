@@ -1,0 +1,86 @@
+# SOAXA2 — System Open AXIOM Android Second Generation
+
+**Status: Developer Preview / first-boot bring-up**
+
+SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experiment. The repository contains the launcher and integration scaffolding; it does **not** include QEMU binaries or a bootable Android guest image.
+
+## What currently exists
+
+- WPF launcher targeting .NET 8 for Windows x64.
+- QEMU TCG launch configuration (software emulation; Hyper-V is not required).
+- QCOW2 virtual-disk creation, format/size validation, and offline tester-disk cloning.
+- QEMU version and selected-disk diagnostics.
+- QEMU stdout/stderr log at `%LOCALAPPDATA%\SOAXA2\Logs\qemu.log`.
+- APK selection and ADB installation workflow, provided the guest exposes ADB over TCP port 5555.
+- Persistent launcher settings under `%LOCALAPPDATA%\SOAXA2\Configs\settings.json`.
+- A safe Root preference guard: startup is blocked if Root is requested before a validated KernelSU guest profile exists.
+
+## Not implemented or not yet validated
+
+- No Android guest image is bundled or boot-tested in this repository.
+- QEMU is not bundled; users must supply a Windows build containing `qemu-system-x86_64.exe` and `qemu-img.exe`.
+- ADB installation depends on the guest image enabling `adbd` on TCP port 5555; this is not guaranteed by every image.
+- Device identity templates do not spoof a real handset.
+- Display resolution, DPI, renderer, FPS controls, FPS overlay, audio tuning, game input mapping, multi-instance, snapshots, and module loading are not connected to a working guest implementation.
+- KernelSU Next has not been built or boot-tested for the selected Android guest. Root remains unavailable.
+- Google Play, Play Services, Google sign-in, and Gmail are not installed or supported yet. Proprietary Google components must not be redistributed without authorization.
+- DLL folders are storage scaffolding only; no DLL loader or game-process injection feature is implemented.
+
+A successful Windows launcher build proves only that the launcher compiles. It does not prove Android boots, graphics acceleration works, APK installation succeeds, Root works, or Google services are available.
+
+## Requirements
+
+- Windows 11 x64.
+- .NET 8 SDK to build from source.
+- A compatible Windows QEMU package with `qemu-system-x86_64.exe` and `qemu-img.exe` in the same directory.
+- A compatible x86_64 Android installer ISO supplied by the tester.
+- Free disk space for a dynamically allocated QCOW2 disk (the default virtual capacity is 32 GiB).
+- Android SDK Platform-Tools (`adb.exe`) only if installing APKs through the launcher.
+
+The initial QEMU profile uses TCG software emulation. Expect low performance compared with hardware-accelerated Android emulators. The project does not require Hyper-V.
+
+## Build
+
+From the repository root in PowerShell:
+
+```powershell
+.\launcher\Build.ps1 -Configuration Release
+```
+
+Or:
+
+```powershell
+dotnet restore .\launcher\SOAXA2.Launcher.csproj
+dotnet build .\launcher\SOAXA2.Launcher.csproj --configuration Release --no-restore
+```
+
+GitHub Actions builds a self-contained Windows x64 launcher artifact when launcher source or its workflow changes.
+
+## First-boot test
+
+1. Build or download the Windows x64 launcher artifact from the repository's Actions page.
+2. Select the Windows QEMU executable.
+3. Select an x86_64 Android installer ISO.
+4. Create a new QCOW2 disk and boot the ISO.
+5. Install Android to the virtual disk, then shut down the guest.
+6. Clear the ISO path and boot from the QCOW2 disk.
+7. Test ADB only after the guest has fully booted and enabled its TCP listener on port 5555.
+8. Clone the powered-off QCOW2 disk before giving a separate test profile to another tester.
+
+Never open the same writable QCOW2 file from two running VM instances. Keep backups before testing unfamiliar system images or applications.
+
+## Security and account guidance
+
+- Treat third-party Android images, APKs, and user-provided DLLs as untrusted executable code.
+- Verify image and APK publishers and hashes before use.
+- The ADB host forwarding rule binds to `127.0.0.1`; do not expose the debugging port to a LAN.
+- Android 9-era images are old and should be used only for isolated compatibility experiments, not sensitive accounts or personal data.
+- Never enter Google passwords, recovery codes, or payment information into an untrusted guest image.
+
+## Project documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Android image setup](docs/ANDROID_IMAGE_SETUP.md)
+- [KernelSU x86_64 plan](docs/KERNELSU_X86_64_PLAN.md)
+- [Google services plan](docs/GOOGLE_SERVICES.md)

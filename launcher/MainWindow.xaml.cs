@@ -326,7 +326,17 @@ public partial class MainWindow : Window
         {
             await Task.Run(() => QemuProcessService.CloneDiskImage(qemuImg, source, destination));
             AndroidDiskPathText.Text = destination;
-            SaveCurrentSettings(showSuccess: false);
+            if (!SaveCurrentSettings(showSuccess: false))
+            {
+                AndroidDiskPathText.Text = source;
+                StatusText.Text = "Клон создан, но настройки не сохранены. Выбери его вручную после исправления настроек.";
+                MessageBox.Show(
+                    "Копия диска создана и проверена, но SOAXA2 не смог сохранить новый активный путь. " +
+                    "Исходный диск оставлен выбранным. Клон находится здесь:\n" + destination,
+                    "SOAXA2 — настройки не сохранены",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
             StatusText.Text = "Диск тестировщика готов: " + destination;
             MessageBox.Show(
                 "Создана и проверена отдельная копия Android-диска. Теперь установка игр и вход в аккаунты будут сохраняться в этой копии. " +

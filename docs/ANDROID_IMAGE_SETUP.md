@@ -49,6 +49,12 @@ QEMU user-mode networking forwards host loopback TCP port 5555 to guest TCP port
 
 The guest image must have `adbd` listening on TCP port 5555. If ADB reports connection refused or times out, that image has not enabled the required ADB listener; the launcher will report the connection failure instead of claiming the APK was installed. ADB debugging grants powerful control over the guest, so keep the port bound to localhost and close the VM when not in use.
 
+## Separate tester disk
+
+Shut down the Android guest completely, then use **Создать отдельный диск для тестировщика** in the launcher. SOAXA2 uses `qemu-img convert` to create an independent QCOW2 copy and selects that copy as the active disk. The tester's installed games, accounts, and app data remain separate from the original disk. To return to the original profile, browse to the original QCOW2 path again.
+
+Never open one writable QCOW2 disk from two running VM instances at the same time. Keep a backup before testing unfamiliar games or system modifications.
+
 ## Limitations of this first profile
 
 - QEMU TCG is software CPU emulation and is expected to be much slower than hardware virtualization.

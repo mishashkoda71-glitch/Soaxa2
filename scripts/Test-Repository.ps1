@@ -131,6 +131,19 @@ if ($launcherCode -notmatch 'ResolveInstanceId' -or
 }
 Write-Host "[OK] Named instances isolate settings and profiles and hold exclusive instance locks."
 
+$diskLockPath = Get-RepoPath "launcher/QemuDiskLockService.cs"
+$diskLockCode = Get-Content -LiteralPath $diskLockPath -Raw
+$snapshotServiceCode = Get-Content -LiteralPath (Get-RepoPath "launcher/QemuDiskSnapshotService.cs") -Raw
+if ($diskLockCode -notmatch 'FileShare\.None' -or
+    $diskLockCode -notmatch '\.soaxa2\.lock' -or
+    ($snapshotServiceCode -split 'QemuDiskLockService\.AcquireExclusive').Count -ne 5 -or
+    $qemuServiceCode -notmatch 'QemuDiskLockService\.AcquireExclusive\(fullSourcePath\)' -or
+    $launcherCode -notmatch 'AcquireActiveDiskLock\(disk\)' -or
+    $launcherCode -notmatch 'ReleaseActiveDiskLock\(\)') {
+    throw "QCOW2 disks must be exclusively locked during VM runtime, snapshot operations, and offline cloning."
+}
+Write-Host "[OK] QCOW2 sidecar locks protect VM runtime, snapshots, and cloning across SOAXA2 processes."
+
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw
 $targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })

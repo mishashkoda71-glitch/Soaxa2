@@ -34,9 +34,11 @@ if ($presetIds.Count -ne (@($presetIds | Select-Object -Unique)).Count) {
 $launcherPath = Get-RepoPath "launcher/MainWindow.xaml.cs"
 $xamlPath = Get-RepoPath "launcher/MainWindow.xaml"
 $qemuServicePath = Get-RepoPath "launcher/QemuProcessService.cs"
+$hostDiagnosticsPath = Get-RepoPath "launcher/HostDiagnosticsService.cs"
 $launcherCode = Get-Content -LiteralPath $launcherPath -Raw
 $xamlText = Get-Content -LiteralPath $xamlPath -Raw
 $qemuServiceCode = Get-Content -LiteralPath $qemuServicePath -Raw
+$hostDiagnosticsCode = Get-Content -LiteralPath $hostDiagnosticsPath -Raw
 
 $codeProfileIds = @(
     [regex]::Matches($launcherCode, 'new\("([^"]+)"')
@@ -78,6 +80,19 @@ if ($qemuServiceCode -notmatch 'tcp:127\.0\.0\.1:5556,server=on,wait=off' -or
     throw "QEMU management must use the localhost-only QMP endpoint."
 }
 Write-Host "[OK] QEMU management endpoint is loopback-only."
+
+if ($hostDiagnosticsCode -notmatch 'GlobalMemoryStatusEx' -or
+    $hostDiagnosticsCode -notmatch 'CreateReport' -or
+    $launcherCode -notmatch 'HostDiagnosticsService\.CreateReport') {
+    throw "Host diagnostics report must collect Windows host details and be wired into the launcher."
+}
+Write-Host "[OK] Host diagnostics report is wired and includes physical memory information."
+
+if ($qemuServiceCode -notmatch 'maximumLogBytes' -or
+    $qemuServiceCode -notmatch 'File\.Move\(path, backupPath, overwrite: true\)') {
+    throw "QEMU log rotation is missing."
+}
+Write-Host "[OK] QEMU log rotation is configured."
 
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw

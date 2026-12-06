@@ -45,7 +45,7 @@ SOAXA2 includes an APK installer panel. It uses Android Debug Bridge (ADB) to in
 3. In SOAXA2, browse to `adb.exe`, choose the APK file, and click **Установить APK в Android**.
 4. The launcher connects to `127.0.0.1:5555` and runs `adb install -r -t` for the selected package. Existing app data is normally retained when Android permits an in-place update with the same signing key.
 
-QEMU user-mode networking forwards host loopback TCP port 5555 to guest TCP port 5555. The host side is explicitly bound to `127.0.0.1`, not exposed to the LAN. Android-x86 documents ADB connections on port 5555 and QEMU NAT port forwarding for this workflow: https://www.android-x86.org/documentation/debug.html
+QEMU user-mode networking forwards host loopback TCP port 5555 to guest TCP port 5555. The host side is explicitly bound to `127.0.0.1`, not exposed to the LAN. The QEMU Machine Protocol (QMP) control socket is separately bound to `127.0.0.1:5556`; SOAXA2 uses it to request guest power-down. The launcher prevents closing while QEMU is still running so the VM is not silently orphaned. Android-x86 documents ADB connections on port 5555 and QEMU NAT port forwarding for this workflow: https://www.android-x86.org/documentation/debug.html
 
 The guest image must have `adbd` listening on TCP port 5555. If ADB reports connection refused or times out, that image has not enabled the required ADB listener; the launcher will report the connection failure instead of claiming the APK was installed. ADB debugging grants powerful control over the guest, so keep the port bound to localhost and close the VM when not in use.
 

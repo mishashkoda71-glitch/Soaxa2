@@ -23,5 +23,12 @@ jobs:
           dotnet-version: "8.0.x"
       - name: Restore
         run: dotnet restore launcher/SOAXA2.Launcher.csproj
-      - name: Build
-        run: dotnet build launcher/SOAXA2.Launcher.csproj --configuration Release --no-restore
+      - name: Publish portable Windows x64 launcher
+        run: dotnet publish launcher/SOAXA2.Launcher.csproj --configuration Release --runtime win-x64 --self-contained true --no-restore -p:PublishSingleFile=false -o artifacts/SOAXA2
+      - name: Upload launcher artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOAXA2-Windows-x64
+          path: artifacts/SOAXA2/
+          if-no-files-found: error
+          retention-days: 14

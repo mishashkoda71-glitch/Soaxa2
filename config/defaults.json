@@ -9,12 +9,12 @@
     "engine": "qemu",
     "hyperVRequired": false,
     "cpu": {
-      "mode": "host-compatible",
+      "mode": "qemu-max-under-tcg",
       "cores": "auto"
     },
     "memory": {
       "ramMiB": 4096,
-      "validation": "host-aware"
+      "validation": "host-aware-with-reserved-memory"
     }
   },
   "emulator": {

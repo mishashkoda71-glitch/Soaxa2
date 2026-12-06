@@ -40,7 +40,7 @@ This roadmap is staged so that each layer can be tested before the next one depe
 ## Phase 4 — Device Manager and settings
 - [ ] Implement editable device profiles.
 - [ ] Add manufacturer, brand, model, device identifiers, Android version, screen resolution, DPI, orientation, and refresh-rate target.
-- [ ] Add CPU-core and RAM allocation controls with host-aware validation.
+- [x] Add CPU-core and RAM allocation controls with host-aware validation.
 - [ ] Add audio, network, storage, GPS, and virtual-sensor settings.
 
 ## Phase 5 — Rendering and FPS

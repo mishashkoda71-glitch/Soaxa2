@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 using Microsoft.Win32;
@@ -357,6 +358,63 @@ public partial class MainWindow : Window
         finally
         {
             CloneTesterDiskButton.IsEnabled = true;
+        }
+    }
+
+    private async void StopAndroidButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_qemuProcess is not { HasExited: false } process)
+        {
+            StatusText.Text = "Android не запущен.";
+            return;
+        }
+
+        StopAndroidButton.IsEnabled = false;
+        try
+        {
+            await QemuProcessService.RequestGuestShutdownAsync(5556, TimeSpan.FromSeconds(10));
+            StatusText.Text = "Запрос выключения отправлен Android. Ожидаю завершения…";
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            try
+            {
+                await process.WaitForExitAsync(timeout.Token);
+                StatusText.Text = "Android корректно завершил работу.";
+            }
+            catch (OperationCanceledException)
+            {
+                StatusText.Text = "Android пока не завершил работу.";
+                MessageBox.Show(
+                    "Запрос выключения отправлен, но QEMU ещё работает. Попробуй выключить Android через меню питания гостевой системы. " +
+                    "Не завершай процесс принудительно, пока виртуальный диск используется.",
+                    "SOAXA2 — ожидание выключения",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось отправить запрос выключения.";
+            MessageBox.Show(
+                "Не удалось связаться с QEMU monitor: " + ex.Message +
+                "\n\nВыключи Android через меню питания гостевой системы. Лаунчер нельзя закрыть, пока QEMU работает.",
+                "SOAXA2 — выключение Android",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            StopAndroidButton.IsEnabled = true;
+        }
+    }
+
+    private void MainWindow_Closing(object? sender, CancelEventArgs e)
+    {
+        if (_qemuProcess is { HasExited: false })
+        {
+            e.Cancel = true;
+            MessageBox.Show(
+                "Сначала выключи Android кнопкой «Остановить Android» или через меню питания гостевой системы. " +
+                "Лаунчер останется открыт, пока QEMU использует виртуальный диск.",
+                "SOAXA2 — Android ещё работает",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

@@ -61,12 +61,19 @@
                                 <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseQemuButton_Click" Padding="12,6"/>
                                 <TextBox x:Name="QemuPathText" Margin="0,0,8,0"/>
                             </DockPanel>
+                            <TextBlock Text="Установочный образ Android (.iso)" Foreground="{StaticResource MutedText}"/>
+                            <DockPanel Margin="0,5,0,12">
+                                <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseIsoButton_Click" Padding="12,6"/>
+                                <TextBox x:Name="AndroidIsoPathText" Margin="0,0,8,0"/>
+                            </DockPanel>
                             <TextBlock Text="Путь к виртуальному диску Android (.qcow2)" Foreground="{StaticResource MutedText}"/>
                             <DockPanel Margin="0,5,0,12">
                                 <Button DockPanel.Dock="Right" Content="Обзор..." Click="BrowseDiskButton_Click" Padding="12,6"/>
                                 <TextBox x:Name="AndroidDiskPathText" Margin="0,0,8,0"/>
                             </DockPanel>
-                            <TextBlock Text="Для первого запуска требуется совместимый Android-x86_64 образ в формате QCOW2 и установленный QEMU. Пока образ не выбран, запуск недоступен."
+                            <Button Content="Создать виртуальный диск (32 ГБ)" Click="CreateDiskButton_Click"
+                                    HorizontalAlignment="Left" Padding="12,7" Margin="0,0,0,12"/>
+                            <TextBlock Text="Выбери ISO и создай пустой QCOW2-диск. При запуске с ISO откроется установщик Android; после установки очисти поле ISO и запускай систему с диска."
                                        Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>

@@ -16,7 +16,8 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Start and stop a minimal test virtual machine.
 - [x] Document the non-Hyper-V execution path and its performance trade-offs.
 - [x] Add QEMU log rotation and exportable host diagnostic report.
-- [ ] Add structured machine-readable runtime logs.\n- [x] Add diagnostic ZIP export with host report and bounded QEMU log inclusion (review logs before sharing).
+- [ ] Add structured machine-readable runtime logs.
+- [x] Add diagnostic ZIP export with host report and bounded QEMU log inclusion (review logs before sharing).
 
 ## Phase 2 — Android boot
 - [ ] Select a maintained production Android x86_64 guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md).
@@ -61,18 +62,21 @@ This roadmap is staged so that each layer can be tested before the next one depe
 - [ ] Per-game control profiles.
 - [ ] Fullscreen and windowed modes.
 - [ ] Per-game resolution, FPS, and graphics profiles.
-- [ ] Multi-instance support after single-instance stability.
+- [x] Dynamic localhost ADB/QMP ports and separate QEMU logs allow separate launcher processes to avoid fixed-port collisions.
+- [ ] Dedicated multi-instance manager with isolated per-instance settings, lifecycle controls, and safeguards against sharing a writable QCOW2 disk.
 
 ## Phase 7 — AXIOM Mod Center
-- [ ] Create separate folders for DLL modules, Android `.so` libraries, visuals, and plugins.
-- [ ] Add manual import, enable/disable, removal, and per-game profiles.
+- [x] Create separate storage folders for DLL modules, Android `.so` libraries, visuals, and plugins.
+- [x] Add an AXIOM DLL catalog organizer to list files and move them between `Installed` and `Disabled` (no loading or injection).
+- [ ] Add safe manual import/removal and per-game module profiles.
 - [ ] Do not add automatic DLL cheat classification or filename-based blocking.
 - [ ] Keep any game-specific module integration opt-in and limited to games that permit it.
 - [ ] Document that third-party DLLs are executable code and can affect the Windows host.
 
 ## Phase 8 — Quality and release
-- [ ] Snapshots and restore.
-- [ ] Backup and import/export profiles.
+- [x] QCOW2 internal snapshots: create, list, restore, and delete while the guest is shut down (runtime validation still pending).
+- [x] Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.
+- [ ] Backup and import/export Android data and profiles.
 - [ ] Crash recovery and diagnostics.
 - [ ] Installer and uninstaller.
 - [ ] Update mechanism and release checks.

@@ -90,3 +90,4 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 - [Google services plan](docs/GOOGLE_SERVICES.md)
 
 - QCOW2 internal snapshots: create, list, restore, and delete named checkpoints while Android is shut down. Snapshot restore and deletion require explicit confirmation.
+- Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.

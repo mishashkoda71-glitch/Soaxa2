@@ -51,7 +51,7 @@ internal static class QemuProcessService
         return report + Environment.NewLine + "Проверка завершена успешно.";
     }
 
-    private static string RunTool(string executable, IEnumerable<string> arguments)
+    private static string RunTool(string executable, IEnumerable<string> arguments, int timeoutMilliseconds = 15000)
     {
         var info = new ProcessStartInfo
         {
@@ -69,7 +69,7 @@ internal static class QemuProcessService
             ?? throw new InvalidOperationException("Не удалось запустить: " + executable);
         Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync();
         Task<string> stderrTask = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(15000))
+        if (!process.WaitForExit(timeoutMilliseconds))
         {
             process.Kill(entireProcessTree: true);
             throw new TimeoutException("Команда QEMU не ответила за 15 секунд: " + executable);
@@ -126,10 +126,15 @@ internal static class QemuProcessService
             throw new FileNotFoundException("qemu-img.exe не найден.", qemuImgPath);
         if (!File.Exists(sourcePath))
             throw new FileNotFoundException("Исходный QCOW2-диск не найден.", sourcePath);
-        if (File.Exists(destinationPath))
+
+        string fullSourcePath = Path.GetFullPath(sourcePath);
+        string fullDestinationPath = Path.GetFullPath(destinationPath);
+        if (string.Equals(fullSourcePath, fullDestinationPath, StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Исходный и целевой пути диска должны отличаться.");
+        if (File.Exists(fullDestinationPath))
             throw new IOException("Файл назначения уже существует. Выбери другое имя.");
 
-        string? directory = Path.GetDirectoryName(destinationPath);
+        string? directory = Path.GetDirectoryName(fullDestinationPath);
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
 
@@ -148,28 +153,37 @@ internal static class QemuProcessService
         info.ArgumentList.Add("qcow2");
         info.ArgumentList.Add("-O");
         info.ArgumentList.Add("qcow2");
-        info.ArgumentList.Add(Path.GetFullPath(sourcePath));
-        info.ArgumentList.Add(Path.GetFullPath(destinationPath));
+        info.ArgumentList.Add(fullSourcePath);
+        info.ArgumentList.Add(fullDestinationPath);
 
-        using var process = Process.Start(info)
-            ?? throw new InvalidOperationException("Не удалось запустить qemu-img для копирования диска.");
-        Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync();
-        Task<string> stderrTask = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(10 * 60 * 1000))
+        try
         {
-            try { process.Kill(entireProcessTree: true); } catch { }
-            throw new TimeoutException("Копирование виртуального диска превысило 10 минут.");
-        }
+            using var process = Process.Start(info)
+                ?? throw new InvalidOperationException("Не удалось запустить qemu-img для копирования диска.");
+            Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync();
+            Task<string> stderrTask = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(10 * 60 * 1000))
+            {
+                try { process.Kill(entireProcessTree: true); } catch { }
+                throw new TimeoutException("Копирование виртуального диска превысило 10 минут.");
+            }
 
-        Task.WaitAll(stdoutTask, stderrTask);
-        string output = (stdoutTask.Result + Environment.NewLine + stderrTask.Result).Trim();
-        if (process.ExitCode != 0)
+            Task.WaitAll(stdoutTask, stderrTask);
+            string output = (stdoutTask.Result + Environment.NewLine + stderrTask.Result).Trim();
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException(
+                    $"Не удалось клонировать QCOW2 (код {process.ExitCode}): {output}");
+
+            // Large disk images may need longer than the short timeout used for simple QEMU probes.
+            _ = RunTool(qemuImgPath,
+                ["check", "-f", "qcow2", fullDestinationPath], 10 * 60 * 1000);
+        }
+        catch
         {
-            try { File.Delete(destinationPath); } catch { }
-            throw new InvalidOperationException($"Не удалось клонировать QCOW2 (код {process.ExitCode}): {output}");
+            // Never leave a partial or unverified tester disk that could be mistaken for a valid clone.
+            try { if (File.Exists(fullDestinationPath)) File.Delete(fullDestinationPath); } catch { }
+            throw;
         }
-
-        _ = RunTool(qemuImgPath, ["check", "-f", "qcow2", Path.GetFullPath(destinationPath)]);
     }
 
     public static Process Start(string executablePath, ProcessStartInfo startInfo, string logPath)

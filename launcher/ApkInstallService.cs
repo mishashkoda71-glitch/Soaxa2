@@ -5,10 +5,12 @@ namespace SOAXA2.Launcher;
 
 internal static class ApkInstallService
 {
-    private const string DeviceSerial = "127.0.0.1:5555";
-
-    public static async Task<string> InstallAsync(string adbExecutablePath, string apkPath)
+    public static async Task<string> InstallAsync(string adbExecutablePath, string apkPath, int adbHostPort)
     {
+        if (adbHostPort is < 1024 or > 65535)
+            throw new ArgumentOutOfRangeException(nameof(adbHostPort), "ADB host port must be between 1024 and 65535.");
+        string deviceSerial = $"127.0.0.1:{adbHostPort}";
+
         if (!File.Exists(adbExecutablePath))
             throw new FileNotFoundException("Не найден adb.exe. Укажи Android SDK Platform-Tools.", adbExecutablePath);
         if (!File.Exists(apkPath))
@@ -17,18 +19,18 @@ internal static class ApkInstallService
             throw new InvalidDataException("Можно устанавливать только файлы .apk.");
 
         string connect = await RunAdbAsync(adbExecutablePath,
-            ["connect", DeviceSerial], TimeSpan.FromSeconds(20));
+            ["connect", deviceSerial], TimeSpan.FromSeconds(20));
         if (!connect.Contains("connected to", StringComparison.OrdinalIgnoreCase) &&
             !connect.Contains("already connected", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
-                "Не удалось подключиться к Android на 127.0.0.1:5555. " +
+                $"Не удалось подключиться к Android на {deviceSerial}. " +
                 "Убедись, что SOAXA2 запущен, Android полностью загрузился и в гостевой системе доступен ADB по TCP-порту 5555. " +
                 "Проверь также, что порт 5555 не занят другой программой. Ответ ADB: " + connect);
         }
 
         string install = await RunAdbAsync(adbExecutablePath,
-            ["-s", DeviceSerial, "install", "-r", "-t", Path.GetFullPath(apkPath)],
+            ["-s", deviceSerial, "install", "-r", "-t", Path.GetFullPath(apkPath)],
             TimeSpan.FromMinutes(3));
 
         if (!install.Contains("Success", StringComparison.OrdinalIgnoreCase))

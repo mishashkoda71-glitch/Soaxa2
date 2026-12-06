@@ -89,7 +89,7 @@ A profile changes the virtual device configuration and reported Android properti
 
 ### 6. Launcher and Settings
 The launcher owns:
-- Device profiles and per-instance settings.
+- Device profiles, named instance windows, and per-instance settings/profile folders guarded by exclusive instance locks.
 - CPU, RAM, display, renderer, FPS, audio, input, storage, network, and ADB settings.
 - Module management and per-game profiles.
 - Logs, diagnostics, snapshots, and update status.
@@ -112,7 +112,7 @@ The launcher owns:
 
 ## Current implementation status
 
-This document combines the target architecture with the current bring-up status. The Windows WPF launcher, QEMU process wrapper, QCOW2 disk/snapshot utilities, named launcher profiles, host diagnostics, ADB installer workflow, and DLL file organizer exist in source. The Android guest image, guest boot, renderer, KernelSU integration, Google services, and in-guest features remain unselected or unvalidated. A launcher build is not evidence that the Android guest works.
+This document combines the target architecture with the current bring-up status. The Windows WPF launcher, QEMU process wrapper, QCOW2 disk/snapshot utilities, named launcher profiles, isolated named instances, host diagnostics, ADB installer workflow, and DLL file organizer exist in source. The Android guest image, guest boot, renderer, KernelSU integration, Google services, and in-guest features remain unselected or unvalidated. A launcher build is not evidence that the Android guest works.
 
 ## QCOW2 snapshots
 

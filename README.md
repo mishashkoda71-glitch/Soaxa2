@@ -18,7 +18,7 @@ SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experi
 
 ## Not implemented or not yet validated
 
-- No Android guest image is bundled or boot-tested in this repository.
+- No Android guest image is bundled or boot-tested in this repository.\n- Host diagnostics do not yet detect firmware virtualization state, GPU capabilities, or supported guest render backends.
 - QEMU is not bundled; users must supply a Windows build containing `qemu-system-x86_64.exe` and `qemu-img.exe`.
 - ADB installation depends on the guest image enabling `adbd` on TCP port 5555; this is not guaranteed by every image.
 - Device identity templates do not spoof a real handset.

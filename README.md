@@ -93,4 +93,4 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 - Named local launcher configuration profiles: save, load, and delete settings sets independently of Android disk contents.
 - AXIOM DLL catalog organizer: list DLLs in Installed/Disabled folders and move selected files between them. It does not load DLLs into game processes or bypass anti-cheat.
 
-- Per-instance dynamic localhost ADB and QMP ports, allowing separate SOAXA2 launcher processes to avoid fixed-port collisions. Each VM must use its own QCOW2 disk.
+- Per-instance dynamic localhost ADB and QMP ports, allowing separate SOAXA2 launcher processes to avoid fixed-port collisions. Each VM must use its own QCOW2 disk and receives a separate QEMU log file.

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "guestArchitecture": "x86_64",
+  "diskFormat": "qcow2",
+  "acceleration": {
+    "mode": "tcg",
+    "threading": "multi",
+    "requiresHyperV": false,
+    "performanceNote": "TCG is software emulation and may be slow. Hardware acceleration is not configured in this initial Windows profile."
+  },
+  "machine": {
+    "type": "q35",
+    "cpuModel": "max",
+    "vga": "std",
+    "network": "user"
+  },
+  "defaults": {
+    "cpuCores": 4,
+    "ramMiB": 4096
+  },
+  "paths": {
+    "qemuExecutable": "",
+    "androidDiskImage": ""
+  },
+  "status": "Bring-up template only. A compatible bootable Android x86_64 QCOW2 image and QEMU installation are required."
+}

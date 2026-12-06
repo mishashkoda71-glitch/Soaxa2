@@ -146,6 +146,72 @@ if ($diskLockCode -notmatch 'FileShare\.None' -or
 }
 Write-Host "[OK] QCOW2 sidecar locks protect VM runtime, snapshots, and cloning across SOAXA2 processes."
 
+# Exercise the real lock service on the Windows CI host, not only source-pattern checks.
+$lockSource = "global using System;" + [Environment]::NewLine + (Get-Content -LiteralPath $diskLockPath -Raw)
+Add-Type -TypeDefinition $lockSource -ErrorAction Stop
+$lockType = [AppDomain]::CurrentDomain.GetAssemblies() |
+    ForEach-Object { $_.GetType("SOAXA2.Launcher.QemuDiskLockService", $false) } |
+    Where-Object { $null -ne $_ } |
+    Select-Object -First 1
+if ($null -eq $lockType) {
+    throw "QCOW2 disk lock service could not be loaded for runtime testing."
+}
+$publicStatic = [System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::Static
+$acquireExisting = $lockType.GetMethod("AcquireExclusive", $publicStatic)
+$acquireNew = $lockType.GetMethod("AcquireExclusiveForCreation", $publicStatic)
+if ($null -eq $acquireExisting -or $null -eq $acquireNew) {
+    throw "QCOW2 disk lock methods are missing."
+}
+
+$lockTestRoot = Join-Path $env:TEMP ("SOAXA2-DiskLock-Test-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $lockTestRoot | Out-Null
+try {
+    $existingDisk = Join-Path $lockTestRoot "existing.qcow2"
+    Set-Content -LiteralPath $existingDisk -Value "test-disk" -NoNewline
+    $firstLock = $acquireExisting.Invoke($null, [object[]]@($existingDisk))
+    try {
+        $blocked = $false
+        try {
+            $secondLock = $acquireExisting.Invoke($null, [object[]]@($existingDisk))
+            $secondLock.Dispose()
+        }
+        catch [System.Reflection.TargetInvocationException] {
+            if ($_.Exception.InnerException -isnot [System.IO.IOException]) { throw }
+            $blocked = $true
+        }
+        if (-not $blocked) {
+            throw "A second process was not blocked from acquiring an in-use QCOW2 lock."
+        }
+    }
+    finally {
+        $firstLock.Dispose()
+    }
+
+    $newDisk = Join-Path $lockTestRoot "new.qcow2"
+    $creationLock = $acquireNew.Invoke($null, [object[]]@($newDisk))
+    try {
+        $creationBlocked = $false
+        try {
+            $secondCreationLock = $acquireNew.Invoke($null, [object[]]@($newDisk))
+            $secondCreationLock.Dispose()
+        }
+        catch [System.Reflection.TargetInvocationException] {
+            if ($_.Exception.InnerException -isnot [System.IO.IOException]) { throw }
+            $creationBlocked = $true
+        }
+        if (-not $creationBlocked) {
+            throw "Concurrent QCOW2 creation was not protected by an exclusive lock."
+        }
+    }
+    finally {
+        $creationLock.Dispose()
+    }
+}
+finally {
+    Remove-Item -LiteralPath $lockTestRoot -Recurse -Force -ErrorAction SilentlyContinue
+}
+Write-Host "[OK] QCOW2 lock service blocks concurrent access and concurrent disk creation at runtime."
+
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw
 $targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })

@@ -49,7 +49,9 @@ The runtime installer will create the user-facing directories under the selected
 ### 2. Android and Kernel
 - Android system images are versioned independently from the Windows launcher.
 - Kernel and Android image compatibility is recorded per build.
-- KernelSU is optional and only enabled for compatible kernels/images.
+- KernelSU is optional and disabled by default.
+- The launcher stores the user's Root preference. Until a compatible KernelSU-enabled guest kernel/boot image is integrated and validated, enabling Root must stop VM startup with a clear warning; it must never silently boot an unrooted guest while claiming Root is active.
+- Once supported images exist, changing the Root mode takes effect only after a full guest shutdown and restart. Root permission grants remain managed inside the guest by KernelSU.
 - ADB is exposed through an explicit per-instance setting.
 
 ### 3. Device Manager

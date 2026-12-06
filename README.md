@@ -14,6 +14,7 @@ SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experi
 - Exportable Windows host diagnostics report with OS/architecture, processor count, physical RAM, system-drive free space, and configured QEMU/Android file paths.
 - Exportable ZIP support bundle containing the host report and available QEMU logs; launcher settings and account data are excluded.
 - Guest shutdown request through a dynamically allocated QMP monitor port bound to host loopback only; the launcher stays open while QEMU is still using the virtual disk.
+- QEMU process-exit notifications in the launcher, including the exit code and the per-instance log path; completed process handles are cleaned up before a later relaunch.
 - APK selection and ADB installation workflow through a dynamically allocated host-loopback port forwarded to guest TCP port 5555, provided the guest exposes ADB.
 - Persistent launcher settings under `%LOCALAPPDATA%\SOAXA2\Configs\settings.json`.
 - Named local configuration profiles with save, load, and delete operations.

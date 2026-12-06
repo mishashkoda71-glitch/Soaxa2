@@ -282,6 +282,63 @@ public partial class MainWindow : Window
         }
     }
 
+    private void CloneTesterDiskButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_qemuProcess is { HasExited: false })
+        {
+            MessageBox.Show("Сначала полностью выключи Android. Нельзя клонировать диск работающей виртуальной машины.",
+                "SOAXA2 — диск занят", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        string source = AndroidDiskPathText.Text.Trim();
+        string qemu = QemuPathText.Text.Trim();
+        if (!File.Exists(source) || !File.Exists(qemu))
+        {
+            MessageBox.Show("Сначала выбери существующий Android QCOW2-диск и QEMU.",
+                "SOAXA2 — не хватает файлов", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        string qemuImg = Path.Combine(Path.GetDirectoryName(qemu)!, "qemu-img.exe");
+        if (!File.Exists(qemuImg))
+        {
+            MessageBox.Show("Рядом с QEMU не найден qemu-img.exe.",
+                "SOAXA2", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Создать отдельный Android-диск для тестировщика",
+            Filter = "QEMU QCOW2 disk (*.qcow2)|*.qcow2",
+            FileName = "SOAXA2-Tester.qcow2",
+            InitialDirectory = Path.GetDirectoryName(source)
+        };
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            StatusText.Text = "Создание отдельной копии диска для тестировщика…";
+            QemuProcessService.CloneDiskImage(qemuImg, source, dialog.FileName);
+            AndroidDiskPathText.Text = dialog.FileName;
+            SaveCurrentSettings(showSuccess: false);
+            StatusText.Text = "Выбран отдельный диск тестировщика: " + dialog.FileName;
+            MessageBox.Show(
+                "Создана отдельная копия Android-диска. Теперь установка игр и вход в аккаунты будут сохраняться в этой копии. " +
+                "Чтобы вернуться к основному Android, снова выбери исходный QCOW2-файл.",
+                "SOAXA2 — профиль тестировщика готов",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось создать копию диска.";
+            MessageBox.Show(ex.Message, "SOAXA2 — ошибка клонирования",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void VerifyButton_Click(object sender, RoutedEventArgs e)
     {
         try

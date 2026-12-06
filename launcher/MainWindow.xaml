@@ -85,6 +85,16 @@
                             <TextBlock Text="Клонируй выключенный Android-диск для сестры или другого тестировщика. У тестировщика будут отдельные приложения, настройки и данные. Чтобы вернуться к основному профилю, снова выбери исходный QCOW2-файл."
                                        Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap"/>
                             <Separator Margin="0,14,0,12"/>
+                            <TextBlock Text="Отдельные экземпляры SOAXA2" FontSize="16" FontWeight="SemiBold"/>
+                            <TextBlock Text="Открой второе окно с отдельными настройками и профилями. Для каждой запущенной виртуальной машины обязательно используй собственный QCOW2-диск."
+                                       Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,8"/>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock Text="Имя экземпляра" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBox x:Name="InstanceNameText" Text="gaming-2" MinWidth="180"/>
+                            </DockPanel>
+                            <Button Content="Открыть отдельный экземпляр" Click="OpenNewInstanceButton_Click"
+                                    HorizontalAlignment="Left" Padding="12,7" Margin="0,0,0,10"/>
+                            <Separator Margin="0,14,0,12"/>
                             <TextBlock Text="Снимки состояния диска" FontSize="16" FontWeight="SemiBold"/>
                             <TextBlock Text="Создавай контрольные точки QCOW2 перед изменениями. Все операции доступны только при выключенном Android."
                                        Foreground="{StaticResource MutedText}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,8"/>

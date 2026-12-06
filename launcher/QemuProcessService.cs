@@ -6,6 +6,7 @@ namespace SOAXA2.Launcher;
 
 internal static class QemuProcessService
 {
+    private static readonly object LogLock = new();
     public static void CreateDiskImage(string qemuImgPath, string outputPath, int sizeGiB)
     {
         if (!File.Exists(qemuImgPath))
@@ -41,6 +42,58 @@ internal static class QemuProcessService
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
                 $"qemu-img завершился с кодом {process.ExitCode}. {stderr} {stdout}".Trim());
+    }
+
+
+    public static Process Start(string executablePath, ProcessStartInfo startInfo, string logPath)
+    {
+        if (!File.Exists(executablePath))
+            throw new FileNotFoundException("Исполняемый файл QEMU не найден.", executablePath);
+
+        string? logDirectory = Path.GetDirectoryName(logPath);
+        if (!string.IsNullOrWhiteSpace(logDirectory))
+            Directory.CreateDirectory(logDirectory);
+
+        startInfo.UseShellExecute = false;
+        startInfo.CreateNoWindow = true;
+        startInfo.RedirectStandardOutput = true;
+        startInfo.RedirectStandardError = true;
+
+        AppendLog(logPath, $"\\n===== SOAXA2 QEMU start: {DateTimeOffset.Now:O} =====");
+        AppendLog(logPath, $"Executable: {executablePath}");
+        AppendLog(logPath, $"Arguments: {string.Join(" ", startInfo.ArgumentList)}");
+
+        var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+        process.OutputDataReceived += (_, e) =>
+        {
+            if (e.Data is not null) AppendLog(logPath, "[stdout] " + e.Data);
+        };
+        process.ErrorDataReceived += (_, e) =>
+        {
+            if (e.Data is not null) AppendLog(logPath, "[stderr] " + e.Data);
+        };
+        process.Exited += (_, _) =>
+            AppendLog(logPath, $"QEMU exited with code {process.ExitCode} at {DateTimeOffset.Now:O}");
+
+        try
+        {
+            if (!process.Start())
+                throw new InvalidOperationException("Windows не подтвердил запуск QEMU.");
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            return process;
+        }
+        catch
+        {
+            process.Dispose();
+            throw;
+        }
+    }
+
+    private static void AppendLog(string path, string line)
+    {
+        lock (LogLock)
+            File.AppendAllText(path, line + Environment.NewLine);
     }
 
     public static ProcessStartInfo CreateStartInfo(

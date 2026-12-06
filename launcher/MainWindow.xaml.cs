@@ -282,7 +282,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CloneTesterDiskButton_Click(object sender, RoutedEventArgs e)
+    private async void CloneTesterDiskButton_Click(object sender, RoutedEventArgs e)
     {
         if (_qemuProcess is { HasExited: false })
         {
@@ -318,15 +318,18 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true)
             return;
 
+        string destination = dialog.FileName;
+        CloneTesterDiskButton.IsEnabled = false;
+        StatusText.Text = "Клонирование диска и проверка QCOW2… Не закрывай SOAXA2.";
+
         try
         {
-            StatusText.Text = "Создание отдельной копии диска для тестировщика…";
-            QemuProcessService.CloneDiskImage(qemuImg, source, dialog.FileName);
-            AndroidDiskPathText.Text = dialog.FileName;
+            await Task.Run(() => QemuProcessService.CloneDiskImage(qemuImg, source, destination));
+            AndroidDiskPathText.Text = destination;
             SaveCurrentSettings(showSuccess: false);
-            StatusText.Text = "Выбран отдельный диск тестировщика: " + dialog.FileName;
+            StatusText.Text = "Диск тестировщика готов: " + destination;
             MessageBox.Show(
-                "Создана отдельная копия Android-диска. Теперь установка игр и вход в аккаунты будут сохраняться в этой копии. " +
+                "Создана и проверена отдельная копия Android-диска. Теперь установка игр и вход в аккаунты будут сохраняться в этой копии. " +
                 "Чтобы вернуться к основному Android, снова выбери исходный QCOW2-файл.",
                 "SOAXA2 — профиль тестировщика готов",
                 MessageBoxButton.OK, MessageBoxImage.Information);
@@ -336,6 +339,10 @@ public partial class MainWindow : Window
             StatusText.Text = "Не удалось создать копию диска.";
             MessageBox.Show(ex.Message, "SOAXA2 — ошибка клонирования",
                 MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            CloneTesterDiskButton.IsEnabled = true;
         }
     }
 

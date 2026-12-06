@@ -22,18 +22,20 @@
     "qemuExecutable": "",
     "androidDiskImage": ""
   },
-  "status": "Bring-up template only. A compatible bootable Android x86_64 QCOW2 image and QEMU installation are required.",
+  "status": "Bring-up template only. Host ADB and QMP ports are allocated dynamically on loopback by the launcher; port value 0 is a template sentinel and is never passed literally to QEMU. A compatible bootable Android x86_64 QCOW2 image and QEMU installation are required.",
   "network": {
     "mode": "user",
     "adbForward": {
       "hostAddress": "127.0.0.1",
-      "hostPort": 5555,
-      "guestPort": 5555
+      "hostPort": 0,
+      "guestPort": 5555,
+      "hostPortAllocation": "dynamic-loopback"
     }
   },
   "management": {
     "protocol": "qmp",
     "listenAddress": "127.0.0.1",
-    "port": 5556
+    "port": 0,
+    "portAllocation": "dynamic-loopback"
   }
 }

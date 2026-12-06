@@ -4,6 +4,12 @@ on:
   push:
     paths:
       - "launcher/**"
+      - "config/**"
+      - "emulator/config/**"
+      - "scripts/**"
+      - "docs/**"
+      - "README.md"
+      - ".gitignore"
       - ".github/workflows/launcher-build.yml"
   pull_request:
     paths:
@@ -17,6 +23,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Repository integrity checks
+        shell: pwsh
+        run: ./scripts/Test-Repository.ps1
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
         with:

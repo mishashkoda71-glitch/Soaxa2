@@ -15,6 +15,8 @@ public partial class MainWindow : Window
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SOAXA2", "Configs", "settings.json");
     private FileStream? _instanceLock;
+    private FileStream? _activeDiskLock;
+    private readonly object _activeDiskLockSync = new();
 
     private bool _loading;
     private bool _snapshotOperationInProgress;
@@ -124,6 +126,25 @@ public partial class MainWindow : Window
         {
             throw new IOException(
                 $"Экземпляр «{_instanceId}» уже открыт в другом окне. Используй другое имя для отдельного экземпляра.", ex);
+        }
+    }
+
+    private void AcquireActiveDiskLock(string diskPath)
+    {
+        lock (_activeDiskLockSync)
+        {
+            if (_activeDiskLock is not null)
+                throw new InvalidOperationException("Этот экземпляр уже удерживает блокировку виртуального диска.");
+            _activeDiskLock = QemuDiskLockService.AcquireExclusive(diskPath);
+        }
+    }
+
+    private void ReleaseActiveDiskLock()
+    {
+        lock (_activeDiskLockSync)
+        {
+            _activeDiskLock?.Dispose();
+            _activeDiskLock = null;
         }
     }
 
@@ -666,6 +687,8 @@ public partial class MainWindow : Window
         }
         finally
         {
+            if (process.HasExited)
+                ReleaseActiveDiskLock();
             StopAndroidButton.IsEnabled = true;
         }
     }
@@ -683,6 +706,7 @@ public partial class MainWindow : Window
             return;
         }
 
+        ReleaseActiveDiskLock();
         _instanceLock?.Dispose();
         _instanceLock = null;
     }
@@ -829,6 +853,7 @@ public partial class MainWindow : Window
             {
                 completedProcess.Dispose();
                 _qemuProcess = null;
+                ReleaseActiveDiskLock();
             }
 
             if (_qemuProcess is { HasExited: false })
@@ -842,6 +867,7 @@ public partial class MainWindow : Window
                 return;
 
             string validation = QemuProcessService.ValidateInstallation(qemu, disk);
+            AcquireActiveDiskLock(disk);
             _adbHostPort = QemuProcessService.FindAvailableLoopbackPort();
             do { _qmpPort = QemuProcessService.FindAvailableLoopbackPort(); }
             while (_qmpPort == _adbHostPort);
@@ -852,6 +878,7 @@ public partial class MainWindow : Window
             _qemuProcess = startedProcess;
             startedProcess.Exited += (_, _) =>
             {
+                ReleaseActiveDiskLock();
                 int exitCode;
                 try { exitCode = startedProcess.ExitCode; }
                 catch (InvalidOperationException) { return; }
@@ -877,6 +904,7 @@ public partial class MainWindow : Window
                 int exitCode = startedProcess.ExitCode;
                 startedProcess.Dispose();
                 _qemuProcess = null;
+                ReleaseActiveDiskLock();
                 throw new InvalidOperationException(
                     $"QEMU завершился сразу после запуска (код {exitCode}). Подробности в журнале: {_qemuLogPath}");
             }
@@ -887,6 +915,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            ReleaseActiveDiskLock();
             MessageBox.Show("Не удалось запустить QEMU: " + ex.Message, "SOAXA2",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }

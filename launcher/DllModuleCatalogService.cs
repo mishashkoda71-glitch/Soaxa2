@@ -17,11 +17,25 @@ internal static class DllModuleCatalogService
         Directory.CreateDirectory(installed);
         Directory.CreateDirectory(disabled);
 
+        string[] installedFiles = Directory.EnumerateFiles(installed, "*.dll", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFileName).ToArray();
+        string[] disabledFiles = Directory.EnumerateFiles(disabled, "*.dll", SearchOption.TopDirectoryOnly)
+            .Select(Path.GetFileName).ToArray();
+
+        var installedNames = new HashSet<string>(installedFiles, StringComparer.OrdinalIgnoreCase);
+        string[] duplicates = disabledFiles
+            .Where(name => installedNames.Contains(name))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (duplicates.Length > 0)
+            throw new InvalidDataException(
+                "Одинаковые DLL найдены одновременно в Installed и Disabled: " +
+                string.Join(", ", duplicates) +
+                ". Удали или переименуй лишнюю копию, затем обнови список.");
+
         var result = new List<DllModuleEntry>();
-        result.AddRange(Directory.EnumerateFiles(installed, "*.dll", SearchOption.TopDirectoryOnly)
-            .Select(path => new DllModuleEntry(Path.GetFileName(path), true)));
-        result.AddRange(Directory.EnumerateFiles(disabled, "*.dll", SearchOption.TopDirectoryOnly)
-            .Select(path => new DllModuleEntry(Path.GetFileName(path), false)));
+        result.AddRange(installedFiles.Select(name => new DllModuleEntry(name, true)));
+        result.AddRange(disabledFiles.Select(name => new DllModuleEntry(name, false)));
         return result.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 

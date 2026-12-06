@@ -147,36 +147,33 @@ if ($diskLockCode -notmatch 'FileShare\.None' -or
 Write-Host "[OK] QCOW2 sidecar locks protect VM runtime, snapshots, and cloning across SOAXA2 processes."
 
 # Exercise the real lock service on the Windows CI host, not only source-pattern checks.
-$lockSource = "#nullable enable" + [Environment]::NewLine + "global using System;" + [Environment]::NewLine + (Get-Content -LiteralPath $diskLockPath -Raw)
+$lockSource = "#nullable enable" + [Environment]::NewLine +
+    "global using System;" + [Environment]::NewLine +
+    (Get-Content -LiteralPath $diskLockPath -Raw) + [Environment]::NewLine + @"
+public static class QemuDiskLockTestHarness
+{
+    public static System.IO.FileStream AcquireExisting(string path) =>
+        QemuDiskLockService.AcquireExclusive(path);
+
+    public static System.IO.FileStream AcquireForCreation(string path) =>
+        QemuDiskLockService.AcquireExclusiveForCreation(path);
+}
+"@
 Add-Type -TypeDefinition $lockSource -ErrorAction Stop
-$lockType = [AppDomain]::CurrentDomain.GetAssemblies() |
-    ForEach-Object { $_.GetType("SOAXA2.Launcher.QemuDiskLockService", $false) } |
-    Where-Object { $null -ne $_ } |
-    Select-Object -First 1
-if ($null -eq $lockType) {
-    throw "QCOW2 disk lock service could not be loaded for runtime testing."
-}
-$publicStatic = [System.Reflection.BindingFlags]::Public -bor [System.Reflection.BindingFlags]::Static
-$acquireExisting = $lockType.GetMethod("AcquireExclusive", $publicStatic)
-$acquireNew = $lockType.GetMethod("AcquireExclusiveForCreation", $publicStatic)
-if ($null -eq $acquireExisting -or $null -eq $acquireNew) {
-    throw "QCOW2 disk lock methods are missing."
-}
 
 $lockTestRoot = Join-Path $env:TEMP ("SOAXA2-DiskLock-Test-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $lockTestRoot | Out-Null
 try {
     $existingDisk = Join-Path $lockTestRoot "existing.qcow2"
     Set-Content -LiteralPath $existingDisk -Value "test-disk" -NoNewline
-    $firstLock = $acquireExisting.Invoke($null, [object[]]@($existingDisk))
+    $firstLock = [SOAXA2.Launcher.QemuDiskLockTestHarness]::AcquireExisting($existingDisk)
     try {
         $blocked = $false
         try {
-            $secondLock = $acquireExisting.Invoke($null, [object[]]@($existingDisk))
+            $secondLock = [SOAXA2.Launcher.QemuDiskLockTestHarness]::AcquireExisting($existingDisk)
             $secondLock.Dispose()
         }
-        catch [System.Reflection.TargetInvocationException] {
-            if ($_.Exception.InnerException -isnot [System.IO.IOException]) { throw }
+        catch [System.IO.IOException] {
             $blocked = $true
         }
         if (-not $blocked) {
@@ -188,15 +185,14 @@ try {
     }
 
     $newDisk = Join-Path $lockTestRoot "new.qcow2"
-    $creationLock = $acquireNew.Invoke($null, [object[]]@($newDisk))
+    $creationLock = [SOAXA2.Launcher.QemuDiskLockTestHarness]::AcquireForCreation($newDisk)
     try {
         $creationBlocked = $false
         try {
-            $secondCreationLock = $acquireNew.Invoke($null, [object[]]@($newDisk))
+            $secondCreationLock = [SOAXA2.Launcher.QemuDiskLockTestHarness]::AcquireForCreation($newDisk)
             $secondCreationLock.Dispose()
         }
-        catch [System.Reflection.TargetInvocationException] {
-            if ($_.Exception.InnerException -isnot [System.IO.IOException]) { throw }
+        catch [System.IO.IOException] {
             $creationBlocked = $true
         }
         if (-not $creationBlocked) {

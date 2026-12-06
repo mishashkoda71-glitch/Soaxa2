@@ -120,6 +120,58 @@ internal static class QemuProcessService
                 $"qemu-img завершился с кодом {process.ExitCode}. {stderr} {stdout}".Trim());
     }
 
+    public static void CloneDiskImage(string qemuImgPath, string sourcePath, string destinationPath)
+    {
+        if (!File.Exists(qemuImgPath))
+            throw new FileNotFoundException("qemu-img.exe не найден.", qemuImgPath);
+        if (!File.Exists(sourcePath))
+            throw new FileNotFoundException("Исходный QCOW2-диск не найден.", sourcePath);
+        if (File.Exists(destinationPath))
+            throw new IOException("Файл назначения уже существует. Выбери другое имя.");
+
+        string? directory = Path.GetDirectoryName(destinationPath);
+        if (!string.IsNullOrWhiteSpace(directory))
+            Directory.CreateDirectory(directory);
+
+        var info = new ProcessStartInfo
+        {
+            FileName = qemuImgPath,
+            WorkingDirectory = Path.GetDirectoryName(qemuImgPath) ?? AppContext.BaseDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        info.ArgumentList.Add("convert");
+        info.ArgumentList.Add("-p");
+        info.ArgumentList.Add("-f");
+        info.ArgumentList.Add("qcow2");
+        info.ArgumentList.Add("-O");
+        info.ArgumentList.Add("qcow2");
+        info.ArgumentList.Add(Path.GetFullPath(sourcePath));
+        info.ArgumentList.Add(Path.GetFullPath(destinationPath));
+
+        using var process = Process.Start(info)
+            ?? throw new InvalidOperationException("Не удалось запустить qemu-img для копирования диска.");
+        Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync();
+        Task<string> stderrTask = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(10 * 60 * 1000))
+        {
+            try { process.Kill(entireProcessTree: true); } catch { }
+            throw new TimeoutException("Копирование виртуального диска превысило 10 минут.");
+        }
+
+        Task.WaitAll(stdoutTask, stderrTask);
+        string output = (stdoutTask.Result + Environment.NewLine + stderrTask.Result).Trim();
+        if (process.ExitCode != 0)
+        {
+            try { File.Delete(destinationPath); } catch { }
+            throw new InvalidOperationException($"Не удалось клонировать QCOW2 (код {process.ExitCode}): {output}");
+        }
+
+        _ = RunTool(qemuImgPath, ["check", "-f", "qcow2", Path.GetFullPath(destinationPath)]);
+    }
+
     public static Process Start(string executablePath, ProcessStartInfo startInfo, string logPath)
     {
         if (!File.Exists(executablePath))

@@ -17,6 +17,13 @@
       "validation": "host-aware"
     }
   },
+  "emulator": {
+    "qemuExecutablePath": "",
+    "androidDiskImagePath": "",
+    "guestArchitecture": "x86_64",
+    "diskFormat": "qcow2",
+    "acceleration": "tcg"
+  },
   "android": {
     "image": "not-selected",
     "root": {

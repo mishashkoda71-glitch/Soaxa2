@@ -1,0 +1,82 @@
+[CmdletBinding()]
+param()
+
+$ErrorActionPreference = "Stop"
+$repoRoot = Split-Path -Parent $PSScriptRoot
+
+function Get-RepoPath([string]$RelativePath) {
+    return Join-Path $repoRoot $RelativePath
+}
+
+$jsonPaths = @(
+    "config/defaults.json",
+    "config/device-presets.json",
+    "emulator/config/qemu-defaults.json"
+)
+
+foreach ($relativePath in $jsonPaths) {
+    $path = Get-RepoPath $relativePath
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+        throw "Required configuration file is missing: $relativePath"
+    }
+
+    Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -Depth 100 | Out-Null
+    Write-Host "[OK] JSON: $relativePath"
+}
+
+$presetsPath = Get-RepoPath "config/device-presets.json"
+$presets = Get-Content -LiteralPath $presetsPath -Raw | ConvertFrom-Json -Depth 100
+$presetIds = @($presets.presets | ForEach-Object { [string]$_.id })
+if ($presetIds.Count -ne (@($presetIds | Select-Object -Unique)).Count) {
+    throw "Device preset IDs must be unique."
+}
+
+$launcherPath = Get-RepoPath "launcher/MainWindow.xaml.cs"
+$xamlPath = Get-RepoPath "launcher/MainWindow.xaml"
+$launcherCode = Get-Content -LiteralPath $launcherPath -Raw
+$xamlText = Get-Content -LiteralPath $xamlPath -Raw
+
+$codeProfileIds = @(
+    [regex]::Matches($launcherCode, 'new\("([^"]+)"')
+    | ForEach-Object { $_.Groups[1].Value }
+)
+$missingPresets = @($codeProfileIds | Where-Object { $_ -notin $presetIds })
+$missingProfiles = @($presetIds | Where-Object { $_ -notin $codeProfileIds })
+if ($missingPresets.Count -gt 0 -or $missingProfiles.Count -gt 0) {
+    throw "Launcher and JSON device presets do not match. Missing JSON: $($missingPresets -join ', '); missing launcher: $($missingProfiles -join ', ')."
+}
+Write-Host "[OK] Launcher and JSON device profile IDs match."
+
+try {
+    [xml]$parsedXaml = $xamlText
+}
+catch {
+    throw "MainWindow.xaml is not valid XML: $($_.Exception.Message)"
+}
+Write-Host "[OK] MainWindow.xaml is well-formed XML."
+
+$handlerNames = @(
+    [regex]::Matches(
+        $launcherCode,
+        '\b(?:private|public|protected)\s+(?:async\s+)?(?:void|Task(?:<[^>]+>)?)\s+([A-Za-z_]\w*)\s*\('
+    ) | ForEach-Object { $_.Groups[1].Value }
+)
+$eventNames = @(
+    [regex]::Matches($xamlText, '\b(?:Click|SelectionChanged)="([^"]+)"')
+    | ForEach-Object { $_.Groups[1].Value }
+)
+$missingHandlers = @($eventNames | Where-Object { $_ -notin $handlerNames })
+if ($missingHandlers.Count -gt 0) {
+    throw "XAML event handlers are missing from MainWindow.xaml.cs: $($missingHandlers -join ', ')"
+}
+Write-Host "[OK] All XAML event handlers exist."
+
+$projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
+[xml]$project = Get-Content -LiteralPath $projectPath -Raw
+$targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })
+if ("net8.0-windows" -notin $targetFrameworks -or $project.Project.PropertyGroup.UseWPF -notcontains "true") {
+    throw "Launcher project must target net8.0-windows and enable WPF."
+}
+Write-Host "[OK] Launcher project targets .NET 8 Windows WPF."
+
+Write-Host "SOAXA2 repository integrity checks passed."

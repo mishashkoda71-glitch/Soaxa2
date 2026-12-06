@@ -167,6 +167,20 @@ if ($launcherCode -notmatch 'GetProfileDirectory' -or
     throw "Named launcher configuration profiles must support save, load, and delete actions."
 }
 Write-Host "[OK] Named launcher configuration profiles are wired."
+
+$saveProfileHandlerStart = $launcherCode.IndexOf("private void SaveProfileButton_Click")
+$saveProfileHandlerEnd = $launcherCode.IndexOf("private void LoadProfileButton_Click")
+if ($saveProfileHandlerStart -lt 0 -or $saveProfileHandlerEnd -le $saveProfileHandlerStart) {
+    throw "Named profile save handler could not be located for safety checks."
+}
+$saveProfileHandler = $launcherCode.Substring(
+    $saveProfileHandlerStart, $saveProfileHandlerEnd - $saveProfileHandlerStart)
+if ($saveProfileHandler.IndexOf("GetNamedProfilePath()") -gt $saveProfileHandler.IndexOf("SaveCurrentSettings") -or
+    $saveProfileHandler -notmatch 'File\.Exists\(path\)' -or
+    $saveProfileHandler -notmatch 'MessageBoxResult\.Yes') {
+    throw "Profile names must be validated before saving settings and existing profiles must require overwrite confirmation."
+}
+Write-Host "[OK] Profile saves validate the name first and confirm overwrites."
 $moduleCatalogPath = Get-RepoPath "launcher/DllModuleCatalogService.cs"
 $moduleCatalogCode = Get-Content -LiteralPath $moduleCatalogPath -Raw
 if ($moduleCatalogCode -notmatch 'SearchOption.TopDirectoryOnly' -or

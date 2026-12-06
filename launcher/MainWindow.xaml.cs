@@ -361,6 +361,130 @@ public partial class MainWindow : Window
         }
     }
 
+    private (string QemuImg, string Disk) GetSnapshotInputs()
+    {
+        if (_qemuProcess is { HasExited: false })
+            throw new InvalidOperationException("Сначала полностью выключи Android. Нельзя менять снимки диска во время работы виртуальной машины.");
+
+        string qemu = QemuPathText.Text.Trim();
+        string disk = AndroidDiskPathText.Text.Trim();
+        if (!File.Exists(qemu))
+            throw new FileNotFoundException("Сначала укажи qemu-system-x86_64.exe.", qemu);
+
+        string qemuImg = Path.Combine(Path.GetDirectoryName(qemu)!, "qemu-img.exe");
+        if (!File.Exists(qemuImg))
+            throw new FileNotFoundException("Рядом с QEMU не найден qemu-img.exe.", qemuImg);
+        if (!File.Exists(disk))
+            throw new FileNotFoundException("Выбранный Android QCOW2-диск не найден.", disk);
+        return (qemuImg, disk);
+    }
+
+    private async void CreateSnapshotButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var (qemuImg, disk) = GetSnapshotInputs();
+            string name = SnapshotNameText.Text.Trim();
+            CreateSnapshotButtonState(false);
+            StatusText.Text = "Создание снимка QCOW2…";
+            await QemuDiskSnapshotService.CreateAsync(qemuImg, disk, name);
+            StatusText.Text = "Снимок создан: " + name;
+            MessageBox.Show("Контрольная точка создана: " + name,
+                "SOAXA2 — снимок диска", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось создать снимок диска.";
+            MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { CreateSnapshotButtonState(true); }
+    }
+
+    private async void ListSnapshotsButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var (qemuImg, disk) = GetSnapshotInputs();
+            string result = await QemuDiskSnapshotService.ListAsync(qemuImg, disk);
+            MessageBox.Show(string.IsNullOrWhiteSpace(result) ? "Снимков пока нет." : result,
+                "SOAXA2 — снимки QCOW2", MessageBoxButton.OK, MessageBoxImage.Information);
+            StatusText.Text = "Список снимков получен.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось получить список снимков.";
+            MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void RestoreSnapshotButton_Click(object sender, RoutedEventArgs e)
+    {
+        string name = SnapshotNameText.Text.Trim();
+        if (MessageBox.Show(
+            $"Восстановить снимок «{name}»? Текущее состояние виртуального диска будет заменено состоянием выбранной контрольной точки. Сначала создай новый снимок, если хочешь сохранить текущее состояние.",
+            "SOAXA2 — подтверждение восстановления",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            var (qemuImg, disk) = GetSnapshotInputs();
+            await QemuDiskSnapshotService.RestoreAsync(qemuImg, disk, name);
+            StatusText.Text = "Восстановлен снимок: " + name;
+            MessageBox.Show("Состояние диска восстановлено из снимка: " + name,
+                "SOAXA2 — восстановление", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось восстановить снимок.";
+            MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private async void DeleteSnapshotButton_Click(object sender, RoutedEventArgs e)
+    {
+        string name = SnapshotNameText.Text.Trim();
+        if (MessageBox.Show($"Удалить снимок «{name}»? Это действие нельзя отменить.",
+            "SOAXA2 — удаление снимка", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            var (qemuImg, disk) = GetSnapshotInputs();
+            await QemuDiskSnapshotService.DeleteAsync(qemuImg, disk, name);
+            StatusText.Text = "Снимок удалён: " + name;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось удалить снимок.";
+            MessageBox.Show(ex.Message, "SOAXA2 — снимки", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void CreateSnapshotButtonState(bool enabled)
+    {
+        // Prevent repeated snapshot commands while a disk operation is in progress.
+        foreach (var button in FindVisualChildren<Button>(this))
+        {
+            if (button.Content?.ToString() is "Создать снимок" or "Список снимков" or
+                "Восстановить снимок" or "Удалить снимок")
+                button.IsEnabled = enabled;
+        }
+    }
+
+    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
+    {
+        int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is T match)
+                yield return match;
+            foreach (T descendant in FindVisualChildren<T>(child))
+                yield return descendant;
+        }
+    }
+
     private async void StopAndroidButton_Click(object sender, RoutedEventArgs e)
     {
         if (_qemuProcess is not { HasExited: false } process)

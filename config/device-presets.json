@@ -18,7 +18,7 @@
       "notes": "User-defined profile. Set values to match the target app and guest image."
     },
     {
-      "id": "samsung-galaxy",
+      "id": "samsung",
       "name": "Samsung Galaxy (editable template)",
       "manufacturer": "Samsung",
       "brand": "Samsung",
@@ -33,7 +33,7 @@
       "notes": "Choose an exact Galaxy model and populate verified specifications before use."
     },
     {
-      "id": "google-pixel",
+      "id": "pixel",
       "name": "Google Pixel (editable template)",
       "manufacturer": "Google",
       "brand": "google",
@@ -76,6 +76,21 @@
         "refreshRateHz": null
       },
       "notes": "Choose an exact ROG Phone model and populate verified specifications before use."
+    },
+    {
+      "id": "oneplus",
+      "name": "OnePlus (editable template)",
+      "manufacturer": "OnePlus",
+      "brand": "OnePlus",
+      "model": null,
+      "androidApi": null,
+      "display": {
+        "width": null,
+        "height": null,
+        "densityDpi": null,
+        "refreshRateHz": null
+      },
+      "notes": "Choose an exact OnePlus model and populate verified specifications before use."
     }
   ]
 }

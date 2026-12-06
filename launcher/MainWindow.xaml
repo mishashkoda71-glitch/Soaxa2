@@ -77,7 +77,7 @@
                                 <Button Content="Проверить QEMU и диск" Click="VerifyButton_Click"
                                         Padding="12,7"/>
                             </StackPanel>
-                            <Button Content="Создать отдельный диск для тестировщика"
+                            <Button x:Name="CloneTesterDiskButton" Content="Создать отдельный диск для тестировщика"
                                     Click="CloneTesterDiskButton_Click" HorizontalAlignment="Left"
                                     Padding="12,7" Margin="0,0,0,10"/>
                             <TextBlock Text="Клонируй выключенный Android-диск для сестры или другого тестировщика. У тестировщика будут отдельные приложения, настройки и данные. Чтобы вернуться к основному профилю, снова выбери исходный QCOW2-файл."

@@ -102,6 +102,10 @@ internal static class QemuProcessService
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
 
+        using var destinationDiskLock = QemuDiskLockService.AcquireExclusiveForCreation(fullOutputPath);
+        if (File.Exists(fullOutputPath))
+            throw new IOException("Файл уже создан другой операцией. Выбери новый путь.");
+
         try
         {
             _ = RunTool(qemuImgPath,
@@ -145,6 +149,10 @@ internal static class QemuProcessService
         string? directory = Path.GetDirectoryName(fullDestinationPath);
         if (!string.IsNullOrWhiteSpace(directory))
             Directory.CreateDirectory(directory);
+
+        using var destinationDiskLock = QemuDiskLockService.AcquireExclusiveForCreation(fullDestinationPath);
+        if (File.Exists(fullDestinationPath))
+            throw new IOException("Файл назначения создан другой операцией. Выбери другое имя.");
 
         var info = new ProcessStartInfo
         {

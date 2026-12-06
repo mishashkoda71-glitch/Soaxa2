@@ -20,7 +20,7 @@ SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experi
 - Named local configuration profiles with save, load, and delete operations.
 - QCOW2 internal snapshots with create, list, restore, and delete operations; destructive actions require confirmation and the guest must be shut down.
 - AXIOM DLL catalog organizer for moving files between `Installed` and `Disabled`; it does not load DLLs into games or inject into processes.
-- Dynamic per-process ADB/QMP ports and separate QEMU logs allow multiple launcher processes to avoid fixed-port collisions. Each process must use a different QCOW2 disk; settings are not yet isolated by a dedicated multi-instance manager.
+- Named launcher instances can be opened from the UI with isolated settings and profile folders plus an exclusive per-instance lock. Each process also gets dynamic localhost ADB/QMP ports and its own QEMU log. Every running VM must use a different QCOW2 disk.
 - A safe Root preference guard: startup is blocked if Root is requested before a validated KernelSU guest profile exists.
 
 ## Not implemented or not yet validated

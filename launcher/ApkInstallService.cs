@@ -17,9 +17,8 @@ internal static class ApkInstallService
 
         string connect = await RunAdbAsync(adbExecutablePath,
             ["connect", DeviceSerial], TimeSpan.FromSeconds(20));
-        if (connect.Contains("unable to connect", StringComparison.OrdinalIgnoreCase) ||
-            connect.Contains("cannot connect", StringComparison.OrdinalIgnoreCase) ||
-            connect.Contains("connection refused", StringComparison.OrdinalIgnoreCase))
+        if (!connect.Contains("connected to", StringComparison.OrdinalIgnoreCase) &&
+            !connect.Contains("already connected", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
                 "Не удалось подключиться к Android на 127.0.0.1:5555. " +
@@ -71,7 +70,9 @@ internal static class ApkInstallService
             throw new TimeoutException($"ADB не завершил команду за {timeout.TotalSeconds:0} секунд.");
         }
 
-        string output = (await stdoutTask + Environment.NewLine + await stderrTask).Trim();
+        string stdout = await stdoutTask;
+        string stderr = await stderrTask;
+        string output = (stdout + Environment.NewLine + stderr).Trim();
         if (process.ExitCode != 0)
             throw new InvalidOperationException($"ADB завершился с кодом {process.ExitCode}: {output}");
         return output;

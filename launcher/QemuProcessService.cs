@@ -227,13 +227,13 @@ internal static class QemuProcessService
             {
                 AppendLog(logPath, $"QEMU exited with code {process.ExitCode} at {DateTimeOffset.Now:O}");
             }
-            catch (InvalidOperationException)
-            {
-                // The owning window may dispose an already-exited process handle.
-            }
             catch (ObjectDisposedException)
             {
                 // A late Exited callback must not escape onto the process event thread.
+            }
+            catch (InvalidOperationException)
+            {
+                // The process may not have exposed its exit code yet.
             }
         };
 

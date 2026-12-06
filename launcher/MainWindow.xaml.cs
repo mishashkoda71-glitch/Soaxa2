@@ -418,6 +418,40 @@ public partial class MainWindow : Window
         }
     }
 
+    private void SaveHostReportButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string report = HostDiagnosticsService.CreateReport(
+                QemuPathText.Text.Trim(),
+                AndroidIsoPathText.Text.Trim(),
+                AndroidDiskPathText.Text.Trim());
+
+            var dialog = new SaveFileDialog
+            {
+                Title = "Сохранить отчёт диагностики SOAXA2",
+                Filter = "Text report (*.txt)|*.txt",
+                FileName = "SOAXA2-host-diagnostics.txt",
+                AddExtension = true,
+                DefaultExt = ".txt"
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            File.WriteAllText(dialog.FileName, report, System.Text.Encoding.UTF8);
+            StatusText.Text = "Отчёт диагностики сохранён: " + dialog.FileName;
+            MessageBox.Show("Отчёт сохранён. Его можно приложить к сообщению об ошибке.\n\n" +
+                dialog.FileName, "SOAXA2 — диагностика", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось создать отчёт диагностики.";
+            MessageBox.Show(ex.Message, "SOAXA2 — ошибка диагностики",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void VerifyButton_Click(object sender, RoutedEventArgs e)
     {
         try

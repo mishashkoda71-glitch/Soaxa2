@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -27,6 +29,8 @@ public partial class MainWindow : Window
         public string Renderer { get; set; } = "Auto";
         public int FpsLimit { get; set; } = 120;
         public bool ShowFps { get; set; }
+        public string QemuExecutablePath { get; set; } = "";
+        public string AndroidDiskPath { get; set; } = "";
     }
 
     private readonly List<DeviceProfile> _profiles =
@@ -93,6 +97,8 @@ public partial class MainWindow : Window
             RendererCombo.SelectedItem = settings.Renderer;
             FpsCombo.SelectedItem = settings.FpsLimit;
             ShowFpsCheck.IsChecked = settings.ShowFps;
+            QemuPathText.Text = settings.QemuExecutablePath;
+            AndroidDiskPathText.Text = settings.AndroidDiskPath;
             StatusText.Text = "Настройки загружены";
         }
         catch (Exception ex)
@@ -112,6 +118,69 @@ public partial class MainWindow : Window
 
         ManufacturerText.Text = profile.Manufacturer;
         ModelText.Text = profile.Model;
+    }
+
+    private void BrowseQemuButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите QEMU",
+            Filter = "QEMU executable (qemu-system-x86_64.exe)|qemu-system-x86_64.exe|Executable files (*.exe)|*.exe",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog() == true)
+            QemuPathText.Text = dialog.FileName;
+    }
+
+    private void BrowseDiskButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите виртуальный диск Android",
+            Filter = "QEMU QCOW2 disk (*.qcow2)|*.qcow2|All files (*.*)|*.*",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog() == true)
+            AndroidDiskPathText.Text = dialog.FileName;
+    }
+
+    private void StartAndroidButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!int.TryParse(RamText.Text, out int ram) || ram < 1024 || ram > 65536 ||
+            !int.TryParse(DpiText.Text, out _))
+        {
+            MessageBox.Show("Сначала проверьте значения RAM и DPI.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        string qemu = QemuPathText.Text.Trim();
+        string disk = AndroidDiskPathText.Text.Trim();
+        if (!File.Exists(qemu))
+        {
+            MessageBox.Show("Укажите существующий qemu-system-x86_64.exe.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (!File.Exists(disk))
+        {
+            MessageBox.Show("Укажите существующий Android-диск в формате QCOW2.", "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        int cores = (int?)CpuCoresCombo.SelectedItem ?? 4;
+        try
+        {
+            var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram);
+            Process.Start(startInfo);
+            StatusText.Text = "Команда QEMU запущена. Рендеринг: базовый VGA, ускорение: TCG.";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Не удалось запустить QEMU: " + ex.Message, "SOAXA2",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)
@@ -143,7 +212,9 @@ public partial class MainWindow : Window
             DensityDpi = dpi,
             Renderer = RendererCombo.SelectedItem?.ToString() ?? "Auto",
             FpsLimit = (int?)FpsCombo.SelectedItem ?? 120,
-            ShowFps = ShowFpsCheck.IsChecked == true
+            ShowFps = ShowFpsCheck.IsChecked == true,
+            QemuExecutablePath = QemuPathText.Text.Trim(),
+            AndroidDiskPath = AndroidDiskPathText.Text.Trim()
         };
 
         try

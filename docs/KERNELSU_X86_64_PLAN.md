@@ -20,7 +20,7 @@ The launcher must stop the guest completely before switching configurations. It 
 
 KernelSU Next documents support for x86_64 and older Android kernels, but also warns of x86_64-specific compatibility problems that can cause failures or kernel panics. The 4.19.110 Android-x86 kernel is not a GKI device kernel; do not infer compatibility from GKI version tables. The exact build must be proven.
 
-This Android 9 image is an isolated engineering target only. It is old and must not be used for sensitive accounts or as a secure daily-use Android installation. If KernelSU Next cannot boot reliably on this kernel, move to a newer Android-x86/Bliss-based guest and re-evaluate compatibility rather than silently forcing the integration.
+This Android 9 image is an isolated engineering target only. It is not the selected production guest; see [Android guest image selection](ANDROID_GUEST_SELECTION.md). It is old and must not be used for sensitive accounts or as a secure daily-use Android installation. If KernelSU Next cannot boot reliably on this kernel, move to a newer Android-x86/Bliss-based guest and re-evaluate compatibility rather than silently forcing the integration.
 
 ## Kernel build requirements
 

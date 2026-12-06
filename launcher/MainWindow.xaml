@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="SOAXA2 — AXIOM Android" Height="780" Width="1120"
         MinHeight="680" MinWidth="980" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource WindowBackground}">
+        Background="{StaticResource WindowBackground}" Closing="MainWindow_Closing">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -189,6 +189,8 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Запустить Android" Click="StartAndroidButton_Click"
                         MinWidth="150" Margin="0,0,10,0"/>
+                <Button x:Name="StopAndroidButton" Content="Остановить Android" Click="StopAndroidButton_Click"
+                        MinWidth="160" Margin="0,0,10,0"/>
                 <Button Content="Сохранить настройки" Click="SaveButton_Click" MinWidth="170"/>
             </StackPanel>
         </DockPanel>

@@ -136,8 +136,10 @@ $diskLockCode = Get-Content -LiteralPath $diskLockPath -Raw
 $snapshotServiceCode = Get-Content -LiteralPath (Get-RepoPath "launcher/QemuDiskSnapshotService.cs") -Raw
 if ($diskLockCode -notmatch 'FileShare\.None' -or
     $diskLockCode -notmatch '\.soaxa2\.lock' -or
+    $diskLockCode -notmatch 'AcquireExclusiveForCreation' -or
     ($snapshotServiceCode -split 'QemuDiskLockService\.AcquireExclusive').Count -ne 5 -or
     $qemuServiceCode -notmatch 'QemuDiskLockService\.AcquireExclusive\(fullSourcePath\)' -or
+    ($qemuServiceCode -split 'AcquireExclusiveForCreation').Count -ne 3 -or
     $launcherCode -notmatch 'AcquireActiveDiskLock\(disk\)' -or
     $launcherCode -notmatch 'ReleaseActiveDiskLock\(\)') {
     throw "QCOW2 disks must be exclusively locked during VM runtime, snapshot operations, and offline cloning."

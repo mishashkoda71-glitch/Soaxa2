@@ -67,7 +67,9 @@ internal static class ApkInstallService
         }
         catch (OperationCanceledException)
         {
-            try { process.Kill(entireProcessTree: true); } catch { }
+            try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            try { await process.WaitForExitAsync(); } catch { }
+            try { await Task.WhenAll(stdoutTask, stderrTask); } catch { }
             throw new TimeoutException($"ADB не завершил команду за {timeout.TotalSeconds:0} секунд.");
         }
 

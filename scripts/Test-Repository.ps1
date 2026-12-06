@@ -126,6 +126,16 @@ if ($snapshotServiceCode -notmatch 'snapshot' -or
     throw "QCOW2 snapshot management must validate names, use bounded commands, and be wired to the launcher."
 }
 Write-Host "[OK] QCOW2 snapshot management is wired with stopped-VM and name validation."
+if ($launcherCode -notmatch 'GetProfileDirectory' -or
+    $launcherCode -notmatch 'SaveProfileButton_Click' -or
+    $launcherCode -notmatch 'LoadProfileButton_Click' -or
+    $launcherCode -notmatch 'DeleteProfileButton_Click' -or
+    $xamlText -notmatch 'ProfileNameText') {
+    throw "Named launcher configuration profiles must support save, load, and delete actions."
+}
+Write-Host "[OK] Named launcher configuration profiles are wired."
+
+
 
 
 

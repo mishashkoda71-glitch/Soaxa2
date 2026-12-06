@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         public string QemuExecutablePath { get; set; } = "";
         public string AndroidDiskPath { get; set; } = "";
         public string AndroidIsoPath { get; set; } = "";
+        public string AdbExecutablePath { get; set; } = "";
     }
 
     private readonly List<DeviceProfile> _profiles =
@@ -107,6 +108,7 @@ public partial class MainWindow : Window
             QemuPathText.Text = settings.QemuExecutablePath;
             AndroidDiskPathText.Text = settings.AndroidDiskPath;
             AndroidIsoPathText.Text = settings.AndroidIsoPath;
+            AdbPathText.Text = settings.AdbExecutablePath;
             StatusText.Text = "Настройки загружены";
         }
         catch (Exception ex)
@@ -162,6 +164,78 @@ public partial class MainWindow : Window
         };
         if (dialog.ShowDialog() == true)
             AndroidDiskPathText.Text = dialog.FileName;
+    }
+
+    private void BrowseAdbButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите Android Debug Bridge (adb.exe)",
+            Filter = "ADB executable (adb.exe)|adb.exe|Executable files (*.exe)|*.exe",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog() == true)
+            AdbPathText.Text = dialog.FileName;
+    }
+
+    private void BrowseApkButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Выберите Android APK",
+            Filter = "Android package (*.apk)|*.apk",
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog() == true)
+            ApkPathText.Text = dialog.FileName;
+    }
+
+    private async void InstallApkButton_Click(object sender, RoutedEventArgs e)
+    {
+        string adb = AdbPathText.Text.Trim();
+        string apk = ApkPathText.Text.Trim();
+
+        if (_qemuProcess is not { HasExited: false })
+        {
+            MessageBox.Show("Сначала запусти SOAXA2 и дождись полной загрузки Android.",
+                "SOAXA2 — установка APK", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        if (!File.Exists(adb))
+        {
+            MessageBox.Show("Укажи существующий adb.exe из Android SDK Platform-Tools.",
+                "SOAXA2 — ADB не найден", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!File.Exists(apk) || !string.Equals(Path.GetExtension(apk), ".apk",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Выбери существующий файл приложения с расширением .apk.",
+                "SOAXA2 — APK не выбран", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        InstallApkButton.IsEnabled = false;
+        StatusText.Text = "Подключение к Android и установка APK…";
+        try
+        {
+            string result = await ApkInstallService.InstallAsync(adb, apk);
+            StatusText.Text = "APK установлен: " + Path.GetFileName(apk);
+            MessageBox.Show(result, "SOAXA2 — установка завершена",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Не удалось установить APK.";
+            MessageBox.Show(ex.Message, "SOAXA2 — ошибка установки",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            InstallApkButton.IsEnabled = true;
+        }
     }
 
     private void CreateDiskButton_Click(object sender, RoutedEventArgs e)
@@ -337,7 +411,8 @@ public partial class MainWindow : Window
             RootEnabled = RootEnabledCheck.IsChecked == true,
             QemuExecutablePath = QemuPathText.Text.Trim(),
             AndroidDiskPath = AndroidDiskPathText.Text.Trim(),
-            AndroidIsoPath = AndroidIsoPathText.Text.Trim()
+            AndroidIsoPath = AndroidIsoPathText.Text.Trim(),
+            AdbExecutablePath = AdbPathText.Text.Trim()
         };
 
         try

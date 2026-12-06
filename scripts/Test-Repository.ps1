@@ -75,9 +75,13 @@ if ($missingHandlers.Count -gt 0) {
 }
 Write-Host "[OK] All XAML event handlers exist."
 
-if ($qemuServiceCode -notmatch 'tcp:127\.0\.0\.1:5556,server=on,wait=off' -or
-    $qemuServiceCode -notmatch 'RequestGuestShutdownAsync') {
-    throw "QEMU management must use the localhost-only QMP endpoint."
+if ($qemuServiceCode -notmatch 'tcp:127\.0\.0\.1:\{qmpPort\},server=on,wait=off' -or
+    $qemuServiceCode -notmatch 'hostfwd=tcp:127\.0\.0\.1:\{adbHostPort\}' -or
+    $qemuServiceCode -notmatch 'FindAvailableLoopbackPort' -or
+    $launcherCode -notmatch 'FindAvailableLoopbackPort' -or
+    $launcherCode -notmatch 'RequestGuestShutdownAsync\(_qmpPort' -or
+    (Get-Content -LiteralPath (Get-RepoPath "launcher/ApkInstallService.cs") -Raw) -notmatch '127\.0\.0\.1:\{adbHostPort\}') {
+    throw "QEMU ADB/QMP endpoints must use dynamically allocated localhost-only ports."
 }
 Write-Host "[OK] QEMU management endpoint is loopback-only."
 

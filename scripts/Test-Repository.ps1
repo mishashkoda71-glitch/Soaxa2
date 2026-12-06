@@ -119,6 +119,18 @@ if ($launcherCode -notmatch 'startedProcess\.Exited\s*\+=' -or
 }
 Write-Host "[OK] QEMU exit notifications and completed-process cleanup are wired."
 
+if ($launcherCode -notmatch 'ResolveInstanceId' -or
+    $launcherCode -notmatch 'ResolveSettingsPath' -or
+    $launcherCode -notmatch 'SOAXA2", "Instances' -or
+    $launcherCode -notmatch 'FileShare\.None' -or
+    $launcherCode -notmatch 'OpenNewInstanceButton_Click' -or
+    $launcherCode -notmatch 'Path.GetDirectoryName\(_settingsPath\).*Profiles' -or
+    $xamlText -notmatch 'OpenNewInstanceButton_Click' -or
+    $xamlText -notmatch 'собственный QCOW2-диск') {
+    throw "Named launcher instances must use isolated settings/profiles, an exclusive per-instance lock, and a separate-disk warning."
+}
+Write-Host "[OK] Named instances isolate settings and profiles and hold exclusive instance locks."
+
 $projectPath = Get-RepoPath "launcher/SOAXA2.Launcher.csproj"
 [xml]$project = Get-Content -LiteralPath $projectPath -Raw
 $targetFrameworks = @($project.Project.PropertyGroup | ForEach-Object { $_.TargetFramework } | Where-Object { $_ })

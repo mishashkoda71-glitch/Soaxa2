@@ -12,6 +12,12 @@ This is an old Android 9 release (published in 2022). It is suitable only for a 
 
 BlissOS 20.2 Desktop Alpha is newer, but its published download notes describe emulated support for KVM/QEMU instances. SOAXA2's initial Windows TCG profile is not KVM, so this image is not the first recommended test target until compatibility is confirmed.
 
+## Root / KernelSU compatibility note
+
+Android-x86 9.0-r2 uses Linux kernel 4.19.110 and is only a basic QEMU boot/install experiment. It is not the selected production target for current KernelSU integration. Current KernelSU documentation focuses on GKI 2.0 kernels 5.10+; its older non-GKI integration path is archival. Do not assume that installing the KernelSU Manager APK grants root.
+
+SOAXA2 keeps Root disabled by default and blocks VM startup if Root is requested until a matching, boot-tested KernelSU guest kernel and a stock kernel variant are available. See [KernelSU x86_64 implementation plan](KERNELSU_X86_64_PLAN.md).
+
 ## Files required on the Windows host
 
 1. A Windows QEMU package containing:

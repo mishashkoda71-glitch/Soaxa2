@@ -18,9 +18,9 @@ internal static class DllModuleCatalogService
         Directory.CreateDirectory(disabled);
 
         string[] installedFiles = Directory.EnumerateFiles(installed, "*.dll", SearchOption.TopDirectoryOnly)
-            .Select(Path.GetFileName).ToArray();
+            .Select(path => Path.GetFileName(path)!).ToArray();
         string[] disabledFiles = Directory.EnumerateFiles(disabled, "*.dll", SearchOption.TopDirectoryOnly)
-            .Select(Path.GetFileName).ToArray();
+            .Select(path => Path.GetFileName(path)!).ToArray();
 
         var installedNames = new HashSet<string>(installedFiles, StringComparer.OrdinalIgnoreCase);
         string[] duplicates = disabledFiles

@@ -16,6 +16,8 @@ public partial class MainWindow : Window
 
     private bool _loading;
     private Process? _qemuProcess;
+    private int _adbHostPort;
+    private int _qmpPort;
     private readonly string _qemuLogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SOAXA2", "Logs", "qemu.log");
@@ -229,7 +231,7 @@ public partial class MainWindow : Window
         StatusText.Text = "Подключение к Android и установка APK…";
         try
         {
-            string result = await ApkInstallService.InstallAsync(adb, apk);
+            string result = await ApkInstallService.InstallAsync(adb, apk, _adbHostPort);
             StatusText.Text = "APK установлен: " + Path.GetFileName(apk);
             MessageBox.Show(result, "SOAXA2 — установка завершена",
                 MessageBoxButton.OK, MessageBoxImage.Information);
@@ -499,7 +501,7 @@ public partial class MainWindow : Window
         StopAndroidButton.IsEnabled = false;
         try
         {
-            await QemuProcessService.RequestGuestShutdownAsync(5556, TimeSpan.FromSeconds(10));
+            await QemuProcessService.RequestGuestShutdownAsync(_qmpPort, TimeSpan.FromSeconds(10));
             StatusText.Text = "Запрос выключения отправлен Android. Ожидаю завершения…";
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
             try
@@ -694,8 +696,12 @@ public partial class MainWindow : Window
                 return;
 
             string validation = QemuProcessService.ValidateInstallation(qemu, disk);
+            _adbHostPort = QemuProcessService.FindAvailableLoopbackPort();
+            do { _qmpPort = QemuProcessService.FindAvailableLoopbackPort(); }
+            while (_qmpPort == _adbHostPort);
+
             var startInfo = QemuProcessService.CreateStartInfo(qemu, disk, cores, ram,
-                string.IsNullOrWhiteSpace(iso) ? null : iso);
+                string.IsNullOrWhiteSpace(iso) ? null : iso, _adbHostPort, _qmpPort);
             _qemuProcess = QemuProcessService.Start(qemu, startInfo, _qemuLogPath);
             await Task.Delay(1200);
             if (_qemuProcess.HasExited)
@@ -709,7 +715,7 @@ public partial class MainWindow : Window
             StatusText.Text = (string.IsNullOrWhiteSpace(iso)
                 ? "QEMU запущен с виртуального диска. Ускорение: TCG. "
                 : "Запущен установщик с ISO. После установки убери ISO и загружайся с диска. ")
-                + validation.Replace(Environment.NewLine, " · ") + " Журнал: " + _qemuLogPath;
+                + validation.Replace(Environment.NewLine, " · ") + $" ADB: 127.0.0.1:{_adbHostPort}; QMP: 127.0.0.1:{_qmpPort}. Журнал: " + _qemuLogPath;
         }
         catch (Exception ex)
         {

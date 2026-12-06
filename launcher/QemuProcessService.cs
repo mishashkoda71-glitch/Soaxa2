@@ -72,7 +72,7 @@ internal static class QemuProcessService
         if (!process.WaitForExit(timeoutMilliseconds))
         {
             process.Kill(entireProcessTree: true);
-            throw new TimeoutException("Команда QEMU не ответила за 15 секунд: " + executable);
+            throw new TimeoutException($"Команда не ответила за {timeoutMilliseconds / 1000} секунд: " + executable);
         }
 
         Task.WaitAll(stdoutTask, stderrTask);

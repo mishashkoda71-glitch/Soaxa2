@@ -98,8 +98,11 @@ public partial class MainWindow : Window
             ModelText.Text = settings.Model;
             // Android version is determined by the selected guest image; this selector is not implemented yet.
             AndroidVersionCombo.SelectedIndex = 0;
-            CpuCoresCombo.SelectedItem = settings.CpuCores;
-            RamText.Text = settings.RamMiB.ToString();
+            CpuCoresCombo.SelectedItem = CpuCoresCombo.Items.Cast<int>()
+                .FirstOrDefault(cores => cores == settings.CpuCores);
+            if (CpuCoresCombo.SelectedItem is null)
+                CpuCoresCombo.SelectedIndex = CpuCoresCombo.Items.Count - 1;
+            RamText.Text = Math.Clamp(settings.RamMiB, 1024, GetMaximumGuestRamMiB()).ToString();
             ResolutionCombo.SelectedItem = settings.Resolution;
             DpiText.Text = settings.DensityDpi.ToString();
             RendererCombo.SelectedItem = settings.Renderer;
@@ -420,7 +423,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        int cores = (int?)CpuCoresCombo.SelectedItem ?? 4;
+        int cores = (int?)CpuCoresCombo.SelectedItem ?? Math.Min(4, Environment.ProcessorCount);
         try
         {
             if (_qemuProcess is { HasExited: false })
@@ -458,7 +461,7 @@ public partial class MainWindow : Window
     {
         long availableBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
         if (availableBytes <= 0)
-            return 65536;
+            return 2048;
 
         long hostMemoryMiB = availableBytes / (1024L * 1024L);
         long reserveMiB = Math.Max(2048L, hostMemoryMiB / 4L);
@@ -489,7 +492,7 @@ public partial class MainWindow : Window
             Manufacturer = ManufacturerText.Text.Trim(),
             Model = ModelText.Text.Trim(),
             AndroidVersion = "Определяется выбранным Android-образом",
-            CpuCores = (int?)CpuCoresCombo.SelectedItem ?? 4,
+            CpuCores = (int?)CpuCoresCombo.SelectedItem ?? Math.Min(4, Environment.ProcessorCount),
             RamMiB = ram,
             Resolution = ResolutionCombo.SelectedItem?.ToString() ?? "1920x1080",
             DensityDpi = dpi,

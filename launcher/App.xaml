@@ -21,7 +21,7 @@
         </Style>
         <Style TargetType="ComboBox">
             <Setter Property="Background" Value="#292536"/>
-            <Setter Property="Foreground" Value="#17131F"/>
+            <Setter Property="Foreground" Value="{StaticResource MainText}"/>
             <Setter Property="BorderBrush" Value="#494158"/>
             <Setter Property="Padding" Value="6"/>
             <Setter Property="Margin" Value="0,5,0,12"/>

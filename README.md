@@ -11,6 +11,7 @@ SOAXA2 is a Windows 11 x64 launcher and QEMU-based Android virtual-device experi
 - QCOW2 virtual-disk creation, format/size validation, and offline tester-disk cloning.
 - QEMU version and selected-disk diagnostics.
 - QEMU stdout/stderr log at `%LOCALAPPDATA%\SOAXA2\Logs\qemu.log`.
+- Guest shutdown request through a QMP monitor bound to host loopback only; the launcher stays open while QEMU is still using the virtual disk.
 - APK selection and ADB installation workflow, provided the guest exposes ADB over TCP port 5555.
 - Persistent launcher settings under `%LOCALAPPDATA%\SOAXA2\Configs\settings.json`.
 - A safe Root preference guard: startup is blocked if Root is requested before a validated KernelSU guest profile exists.
@@ -73,7 +74,7 @@ Never open the same writable QCOW2 file from two running VM instances. Keep back
 
 - Treat third-party Android images, APKs, and user-provided DLLs as untrusted executable code.
 - Verify image and APK publishers and hashes before use.
-- The ADB host forwarding rule binds to `127.0.0.1`; do not expose the debugging port to a LAN.
+- The ADB host forwarding rule binds to `127.0.0.1:5555`, and the QEMU management monitor binds to `127.0.0.1:5556`; neither is intended to be exposed to a LAN.
 - Android 9-era images are old and should be used only for isolated compatibility experiments, not sensitive accounts or personal data.
 - Never enter Google passwords, recovery codes, or payment information into an untrusted guest image.
 

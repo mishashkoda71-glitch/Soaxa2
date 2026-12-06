@@ -147,7 +147,7 @@ if ($diskLockCode -notmatch 'FileShare\.None' -or
 Write-Host "[OK] QCOW2 sidecar locks protect VM runtime, snapshots, and cloning across SOAXA2 processes."
 
 # Exercise the real lock service on the Windows CI host, not only source-pattern checks.
-$lockSource = "global using System;" + [Environment]::NewLine + (Get-Content -LiteralPath $diskLockPath -Raw)
+$lockSource = "#nullable enable" + [Environment]::NewLine + "global using System;" + [Environment]::NewLine + (Get-Content -LiteralPath $diskLockPath -Raw)
 Add-Type -TypeDefinition $lockSource -ErrorAction Stop
 $lockType = [AppDomain]::CurrentDomain.GetAssemblies() |
     ForEach-Object { $_.GetType("SOAXA2.Launcher.QemuDiskLockService", $false) } |
